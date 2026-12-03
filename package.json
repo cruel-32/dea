@@ -1,0 +1,82 @@
+{
+  "name": "dea-modeler",
+  "private": false,
+  "version": "0.1.0",
+  "license": "MIT",
+  "description": "DEA — Data Engineer Anything (Open Source Data Modeling Studio)",
+  "main": "electron/main.cjs",
+  "type": "module",
+  "allowScripts": [
+    "electron",
+    "esbuild"
+  ],
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "electron:start": "npm run build && electron .",
+    "electron:build": "npm run build && electron-builder --win --x64"
+  },
+  "build": {
+    "appId": "com.deamodeler.app",
+    "productName": "DEA",
+    "directories": {
+      "output": "dist/v${version}"
+    },
+    "files": [
+      "build/renderer/**/*",
+      "build/icon.ico",
+      "electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "skills",
+        "to": "skills"
+      },
+      {
+        "from": "mcp",
+        "to": "mcp"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "dependencies": {
+    "lucide-react": "^0.469.0",
+    "mysql2": "^3.11.5",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DEA — Data Engineer Anything</title>
+    <meta
+      name="description"
+      content="DEA (Data Engineer Anything) — 12개 DBMS 최신 버전, ER 다이어그램, SQL 정공학/역공학, Claude Code/Codex 스킬 및 MCP 서버를 내장한 오픈소스 데이터 모델링 스튜디오"
+    />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #080d1a;
+        --panel: #0f172a;
+        --elevated: #162036;
+        --border: #23314d;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --cyan: #06b6d4;
+        --blue: #2563eb;
+        --violet: #8b5cf6;
+        --emerald: #10b981;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body {
+        font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+        background:
+          radial-gradient(900px 500px at 50% -10%, rgba(37, 99, 235, 0.22), transparent 70%),
+          radial-gradient(600px 400px at 85% 15%, rgba(6, 182, 212, 0.14), transparent 65%),
+          var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        min-height: 100vh;
+      }
+      a { color: inherit; text-decoration: none; }
+      .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+      /* Nav */
+      nav {
+        position: sticky; top: 0; z-index: 40;
+        backdrop-filter: blur(12px);
+        background: rgba(8, 13, 26, 0.78);
+        border-bottom: 1px solid rgba(35, 49, 77, 0.7);
+      }
+      .nav-inner {
+        height: 64px; display: flex; align-items: center; justify-content: space-between;
+      }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
+      .brand img { width: 32px; height: 32px; border-radius: 8px; }
+      .brand small { color: var(--muted); font-weight: 500; font-size: 12px; }
+      .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; color: var(--muted); }
+      .nav-links a:hover { color: var(--text); }
+      .badge-oss {
+        font-family: 'JetBrains Mono', monospace; font-size: 11px;
+        padding: 3px 9px; border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14); color: var(--emerald);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+
+      /* Hero */
+      .hero { padding: 76px 0 56px; text-align: center; }
+      .version-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 5px 14px; border-radius: 999px;
+        background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
+        font-size: 12.5px; color: #93c5fd; margin-bottom: 22px;
+      }
+      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+      .hero h1 {
+        font-size: clamp(34px, 5vw, 54px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
+        margin-bottom: 16px;
+      }
+      .gradient-text {
+        background: linear-gradient(135deg, #38bdf8, #3b82f6 55%, #a78bfa);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      }
+      .hero p {
+        max-width: 680px; margin: 0 auto 32px; color: var(--muted); font-size: 16px;
+      }
+
+      /* Download Box */
+      .download-panel {
+        max-width: 720px; margin: 0 auto;
+        background: var(--panel); border: 1px solid var(--border);
+        border-radius: 16px; padding: 24px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      }
+      .dl-buttons {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+      }
+      .dl-btn {
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; padding: 15px 18px; border-radius: 11px;
+        font-weight: 700; font-size: 14.5px; transition: transform 0.14s, filter 0.14s, border-color 0.14s;
+        border: 1px solid var(--border); background: var(--elevated);
+      }
+      .dl-btn.primary {
+        background: linear-gradient(135deg, var(--blue), #0284c7);
+        border-color: transparent; color: #fff;
+      }
+      .dl-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+      .dl-btn small { font-size: 11.5px; font-weight: 500; opacity: 0.85; font-family: 'JetBrains Mono', monospace; }
+      .dl-meta {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+        gap: 10px; font-size: 12px; color: var(--muted); padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+      .dl-meta a { color: #60a5fa; }
+      .dl-meta a:hover { text-decoration: underline; }
+
+      /* Features */
+      .section { padding: 52px 0; }
+      .section-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; text-align: center; }
+      .section-sub { color: var(--muted); text-align: center; margin-bottom: 32px; font-size: 14.5px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      .card {
+        background: var(--panel); border: 1px solid var(--border);
+        border-radius: 13px; padding: 20px;
+      }
+      .card h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; }
+      .card p { font-size: 13px; color: var(--muted); }
+      .tag-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 860px; margin: 0 auto; }
+      .db-tag {
+        font-family: 'JetBrains Mono', monospace; font-size: 12px;
+        padding: 6px 12px; border-radius: 8px;
+        background: var(--panel); border: 1px solid var(--border); color: #cbd5e1;
+      }
+      .db-tag span { color: var(--cyan); }
+
+      /* Footer */
+      footer {
+        border-top: 1px solid var(--border); padding: 28px 0; margin-top: 40px;
+        color: var(--muted); font-size: 12.5px; text-align: center;
+      }
+      @media (max-width: 780px) {
+        .dl-buttons, .grid-3 { grid-template-columns: 1fr; }
+        .nav-links { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="container nav-inner">
+        <div class="brand">
+          <img src="./icon.png" alt="DEA Icon" />
+          <span>DEA</span>
+          <small>Data Engineer Anything</small>
+        </div>
+        <div class="nav-links">
+          <a href="#features">주요 기능</a>
+          <a href="#dialects">지원 DB</a>
+          <a href="https://github.com/cruel-32/dea" target="_blank" rel="noreferrer">GitHub</a>
+          <span class="badge-oss">MIT Open Source</span>
+        </div>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="container">
+        <div class="version-pill">
+          <span class="dot"></span>
+          <span id="release-status">최신 릴리스 확인 중...</span>
+        </div>
+        <h1>
+          <span class="gradient-text">Data Engineer Anything</span><br />
+          오픈소스 데이터 모델링 스튜디오
+        </h1>
+        <p>
+          ER 다이어그램 설계, 12개 DBMS 최신 버전 정공학·역공학, 스키마 비교, 라이브 DB 동기화,
+          그리고 Claude Code / Codex용 스킬과 MCP 서버를 하나로 통합한 무료 오픈소스 데스크톱 앱입니다.
+        </p>
+
+        <div class="download-panel">
+          <div class="dl-buttons">
+            <a id="btn-setup" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
+              <span>Windows 설치 파일 다운로드</span>
+              <small id="meta-setup">DEA Setup (.exe · x64)</small>
+            </a>
+            <a id="btn-portable" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
+              <span>Windows 포터블 다운로드</span>
+              <small id="meta-portable">설치 없이 바로 실행 (.exe · x64)</small>
+            </a>
+          </div>
+          <div class="dl-meta">
+            <span id="release-date">Windows 10/11 (64-bit) · MIT Open Source</span>
+            <div>
+              <a id="link-releases" href="https://github.com/cruel-32/dea/releases" target="_blank" rel="noreferrer">모든 릴리스 보기</a>
+              ·
+              <a href="https://github.com/cruel-32/dea" target="_blank" rel="noreferrer">소스 코드 (GitHub)</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <h2 class="section-title">데이터 모델링과 AI 에이전트 협업의 완성</h2>
+        <p class="section-sub">데스크톱 네이티브 작업 흐름과 Claude Code / Codex 자동화를 동시에 제공합니다.</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>물리 · 논리 · 개념 ERD 캔버스</h3>
+            <p>Crow&apos;s Foot / IDEF1X / UML 표기법, 곡선·직각선 라우팅, SQL 뷰, 레이어, 메모, 미니맵, 다중 탭, 자동 정렬을 지원합니다.</p>
+          </div>
+          <div class="card">
+            <h3>SQL 정공학 · 역공학 · 스키마 비교</h3>
+            <p>SQL DDL을 파싱해 ERD를 자동 생성하고, 기준 스키마와 비교해 ALTER TABLE 마이그레이션 스크립트를 즉시 생성합니다.</p>
+          </div>
+          <div class="card">
+            <h3>라이브 DB 직접 연결</h3>
+            <p>SQLite, MySQL/MariaDB, PostgreSQL에 직접 접속해 테이블·외래 키를 역공학으로 가져오거나 DDL을 동기화합니다.</p>
+          </div>
+          <div class="card">
+            <h3>Claude Code / Codex 전용 스킬</h3>
+            <p>20개 전용 조작 명령을 포함한 `dea-cli.mjs`와 스킬 패키지를 앱 내 원클릭으로 설치할 수 있습니다.</p>
+          </div>
+          <div class="card">
+            <h3>내장 MCP 서버 + 실시간 반영</h3>
+            <p>14종 구조화된 MCP 툴을 제공하며, 외부 AI가 `.ndm.json`을 수정하면 DEA 캔버스에 실시간으로 반영됩니다.</p>
+          </div>
+          <div class="card">
+            <h3>PNG · SVG · PDF 데이터 사전</h3>
+            <p>고해상도 2x PNG, 벡터 SVG, 그리고 테이블·컬럼 명세가 포함된 A4 PDF 데이터 사전 리포트를 출력합니다.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dialects" class="section">
+      <div class="container">
+        <h2 class="section-title">12개 DBMS · 최신 LTS 및 메이저 버전 지원</h2>
+        <p class="section-sub">엔터프라이즈 RDBMS부터 NoSQL·클라우드 OLAP까지 폭넓게 모델링하세요.</p>
+        <div class="tag-row">
+          <div class="db-tag">MySQL <span>9.7 LTS ~ 8.0</span></div>
+          <div class="db-tag">PostgreSQL <span>19 ~ 14</span></div>
+          <div class="db-tag">MariaDB <span>12.2 LTS ~ 10.6</span></div>
+          <div class="db-tag">Oracle <span>26ai ~ 12c</span></div>
+          <div class="db-tag">SQL Server <span>2025 ~ 2016 / Azure</span></div>
+          <div class="db-tag">SQLite <span>3.51 ~ 3.46</span></div>
+          <div class="db-tag">MongoDB <span>8.2 ~ 5.0</span></div>
+          <div class="db-tag">OceanBase <span>4.4 ~ 4.2</span></div>
+          <div class="db-tag">Snowflake <span>Cloud 2026</span></div>
+          <div class="db-tag">ClickHouse <span>26.8 LTS ~ 24.8</span></div>
+          <div class="db-tag">CockroachDB <span>26.1 ~ 24.1</span></div>
+          <div class="db-tag">Redis <span>8.2 ~ 7.0</span></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container">
+        DEA (Data Engineer Anything) · Released under the <strong>MIT Open Source License</strong>
+      </div>
+    </footer>
+
+    <script>
+      (async function detectLatestRelease() {
+        const owner = 'cruel-32';
+        const repo = 'dea';
+        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
+        const statusEl = document.getElementById('release-status');
+        const dateEl = document.getElementById('release-date');
+        const btnSetup = document.getElementById('btn-setup');
+        const btnPortable = document.getElementById('btn-portable');
+        const metaSetup = document.getElementById('meta-setup');
+        const metaPortable = document.getElementById('meta-portable');
+
+        const fmtMB = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+        try {
+          const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
+          if (!res.ok) throw new Error('No release yet');
+          const rel = await res.json();
+          const tag = rel.tag_name || 'v0.1.0';
+          const assets = Array.isArray(rel.assets) ? rel.assets : [];
+
+          statusEl.textContent = `최신 버전 ${tag} 자동 감지됨`;
+          if (rel.published_at) {
+            const d = new Date(rel.published_at).toLocaleDateString('ko-KR');
+            dateEl.textContent = `${tag} · 배포일 ${d} · Windows 10/11 (64-bit) · MIT License`;
+          }
+
+          const setupAsset = assets.find((a) => /setup.*\.exe$/i.test(a.name));
+          const portableAsset = assets.find((a) => /\.exe$/i.test(a.name) && !/setup/i.test(a.name));
+
+          if (setupAsset) {
+            btnSetup.href = setupAsset.browser_download_url;
+            metaSetup.textContent = `${setupAsset.name} (${fmtMB(setupAsset.size)})`;
+          }
+          if (portableAsset) {
+            btnPortable.href = portableAsset.browser_download_url;
+            metaPortable.textContent = `${portableAsset.name} (${fmtMB(portableAsset.size)})`;
+          }
+        } catch {
+          statusEl.textContent = 'v0.1.0 · Open Source Release';
+        }
+      })();
+    </script>
+  </body>
+</html>
