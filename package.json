@@ -4,6 +4,10 @@
   "version": "0.1.0",
   "license": "MIT",
   "description": "DEA — Data Engineer Anything (Open Source Data Modeling Studio)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/cruel-32/dea.git"
+  },
   "main": "electron/main.cjs",
   "type": "module",
   "allowScripts": [
@@ -21,6 +25,13 @@
   "build": {
     "appId": "com.deamodeler.app",
     "productName": "DEA",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "cruel-32",
+        "repo": "dea"
+      }
+    ],
     "directories": {
       "output": "dist/v${version}"
     },

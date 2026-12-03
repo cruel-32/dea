@@ -19,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -36,5 +36,6 @@ jobs:
         with:
           generate_release_notes: true
           files: |
-            dist/v*/DEA *.exe
-            dist/v*/DEA Setup *.exe
+            dist/v*/*.exe
+            dist/v*/latest.yml
+            dist/v*/*.blockmap
