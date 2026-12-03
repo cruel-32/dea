@@ -6,7 +6,8 @@ const os = require('os');
 let mainWindow = null;
 
 function createWindow() {
-  const iconPath = path.join(__dirname, '..', 'build', 'icon.ico');
+  const iconFile = process.platform === 'win32' ? 'icon.ico' : 'icon.png';
+  const iconPath = path.join(__dirname, '..', 'build', iconFile);
   mainWindow = new BrowserWindow({
     width: 1460,
     height: 920,

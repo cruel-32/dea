@@ -20,7 +20,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "electron:start": "npm run build && electron .",
-    "electron:build": "npm run build && electron-builder --win --x64"
+    "electron:build": "npm run build && electron-builder --win --x64",
+    "electron:build:win": "npm run build && electron-builder --win --x64",
+    "electron:build:mac": "npm run build && electron-builder --mac --x64 --arm64"
   },
   "build": {
     "appId": "com.deamodeler.app",
@@ -38,6 +40,7 @@
     "files": [
       "build/renderer/**/*",
       "build/icon.ico",
+      "build/icon.png",
       "electron/**/*",
       "package.json"
     ],
@@ -71,6 +74,34 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true
+    },
+    "mac": {
+      "icon": "build/icon.icns",
+      "category": "public.app-category.developer-tools",
+      "artifactName": "DEA-${version}-mac-${arch}.${ext}",
+      "darkModeSupport": true,
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "DEA ${version}"
     }
   },
   "dependencies": {

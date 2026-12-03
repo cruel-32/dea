@@ -1,17 +1,71 @@
-name: Release Windows Build
+name: Release Desktop Builds
 
 on:
   push:
     tags:
+      # v*     → Windows + macOS 동시 릴리즈
+      # win-v* → Windows 전용 릴리즈
+      # mac-v* → macOS 전용 릴리즈
       - 'v*'
+      - 'win-v*'
+      - 'mac-v*'
   workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platforms to build'
+        type: choice
+        default: all
+        options:
+          - all
+          - windows
+          - macos
 
 permissions:
   contents: write
 
 jobs:
-  release:
-    runs-on: windows-latest
+  plan:
+    name: Resolve build targets
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.pick.outputs.matrix }}
+    steps:
+      - name: Pick platforms from tag or dispatch input
+        id: pick
+        shell: bash
+        env:
+          PLATFORM_INPUT: ${{ inputs.platform }}
+        run: |
+          win='{"target":"windows","os":"windows-latest"}'
+          mac='{"target":"macos","os":"macos-latest"}'
+
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            selector="$PLATFORM_INPUT"
+          else
+            case "$GITHUB_REF_NAME" in
+              win-v*) selector="windows" ;;
+              mac-v*) selector="macos" ;;
+              *)      selector="all" ;;
+            esac
+          fi
+
+          case "$selector" in
+            windows) matrix="[$win]" ;;
+            macos)   matrix="[$mac]" ;;
+            *)       matrix="[$win,$mac]" ;;
+          esac
+
+          echo "Selected platforms: $selector"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build ${{ matrix.cfg.target }}
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        cfg: ${{ fromJson(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.cfg.os }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,10 +82,51 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Build Windows Electron executables
+      - name: Build renderer bundle
+        run: npm run build
+
+      - name: Package Windows executables
+        if: matrix.cfg.target == 'windows'
+        run: npx electron-builder --win --x64 --publish never
+
+      - name: Package macOS disk images
+        if: matrix.cfg.target == 'macos'
+        env:
+          # 코드 서명 인증서가 없으므로 키체인 자동 탐색을 비활성화한다.
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+        run: npx electron-builder --mac --x64 --arm64 --publish never
+
+      - name: Collect release assets
+        shell: bash
         run: |
-          npm run build
-          npx electron-builder --win --x64 --publish never
+          mkdir -p release-assets
+          find dist -maxdepth 2 -type f \
+            \( -name '*.exe' -o -name '*.dmg' -o -name '*.zip' \
+               -o -name 'latest*.yml' -o -name '*.blockmap' \) \
+            -exec cp {} release-assets/ \;
+          ls -lh release-assets
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dea-${{ matrix.cfg.target }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: List assets
+        run: ls -lh artifacts
 
       - name: Create GitHub Release and upload assets
         uses: softprops/action-gh-release@v2
@@ -39,7 +134,4 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           generate_release_notes: true
-          files: |
-            dist/v*/*.exe
-            dist/v*/latest.yml
-            dist/v*/*.blockmap
+          files: artifacts/*

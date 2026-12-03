@@ -2,20 +2,22 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-**DEA (Data Engineer Anything)**는 Windows 데스크톱(Electron) 및 웹 환경에서 사용할 수 있는 **오픈소스(MIT License)** 데이터 모델링 스튜디오입니다.  
+**DEA (Data Engineer Anything)**는 Windows · macOS 데스크톱(Electron) 및 웹 환경에서 사용할 수 있는 **오픈소스(MIT License)** 데이터 모델링 스튜디오입니다.  
 ER 다이어그램 설계, 12개 DBMS 최신 버전 DDL 정공학/역공학, 스키마 비교, 라이브 DB 동기화, 그리고 **Claude Code / Codex 전용 스킬 & MCP 서버**를 기본 내장하고 있습니다.
 
 ## 오픈소스 & 라이선스
 
 이 프로젝트는 **[MIT License](LICENSE)** 로 공개된 오픈소스 소프트웨어입니다. 누구나 자유롭게 사용, 수정, 배포 및 기여할 수 있습니다.
 
-## 다운로드 (Windows)
+## 다운로드
 
-- **[다운로드 페이지 (GitHub Pages)](https://cruel-32.github.io/dea/)** *(최신 버전 자동 감지 · 원클릭 다운로드)*
-- **[최신 릴리즈 다운로드 (`DEA Setup <버전>.exe` / `DEA <버전>.exe`)](https://github.com/cruel-32/dea/releases/latest)**
-- **[전체 릴리즈 목록](https://github.com/cruel-32/dea/releases)** · **[변경 이력 (CHANGELOG.md)](CHANGELOG.md)**
+### 👉 **[DEA 다운로드 페이지 열기](https://cruel-32.github.io/dea/)**
 
-> **설치 안내**: 코드 서명이 없는 빌드이므로 최초 실행 시 Windows SmartScreen 경고가 뜨면 **추가 정보 → 실행**을 클릭하세요.
+접속한 운영체제(Windows / macOS)를 자동으로 감지해 알맞은 최신 설치 파일을 안내합니다.
+설치 방법과 플랫폼별 보안 경고 해제 방법도 다운로드 페이지에 정리되어 있습니다.
+
+전체 릴리즈 목록은 **[GitHub Releases](https://github.com/cruel-32/dea/releases)**,
+변경 이력은 **[CHANGELOG.md](CHANGELOG.md)** 를 참고하세요.
 
 ## 주요 기능 (v0.1.0)
 
@@ -30,11 +32,15 @@ ER 다이어그램 설계, 12개 DBMS 최신 버전 DDL 정공학/역공학, 스
 
 ## 실행 및 개발
 
-```powershell
+```bash
 npm install
 npm run dev            # 웹 개발 서버 (http://localhost:5173)
 npm test               # Vitest 자동화 테스트 실행
 npm run build          # TypeScript 검사 + 렌더러 번들 빌드 (build/renderer)
 npm run electron:start # Electron 데스크톱 앱 실행
-npm run electron:build # Windows 실행 파일 패키징 (dist/v{version})
+npm run electron:build:win # Windows 패키징: NSIS 설치 파일 + 포터블 (dist/v{version})
+npm run electron:build:mac # macOS 패키징: DMG + ZIP, x64 & arm64 (dist/v{version})
 ```
+
+> 플랫폼별 패키징은 해당 OS에서 실행해야 합니다. GitHub Actions는 `v*` 태그를 푸시하면 Windows와 macOS 빌드를
+> 동시에 수행하며, `win-v*` / `mac-v*` 태그로 한쪽 플랫폼만 릴리즈할 수도 있습니다.

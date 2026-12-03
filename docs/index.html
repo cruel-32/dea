@@ -115,6 +115,38 @@
       .dl-meta a { color: #60a5fa; }
       .dl-meta a:hover { text-decoration: underline; }
 
+      /* OS switch */
+      .os-switch {
+        display: flex; gap: 6px; padding: 4px; margin-bottom: 16px;
+        background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      }
+      .os-tab {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 9px 12px; border: 0; border-radius: 8px; cursor: pointer;
+        font-family: inherit; font-size: 13.5px; font-weight: 600;
+        background: transparent; color: var(--muted); transition: background 0.14s, color 0.14s;
+      }
+      .os-tab:hover { color: var(--text); }
+      .os-tab[aria-selected='true'] { background: var(--elevated); color: var(--text); }
+      .os-tab svg { width: 15px; height: 15px; }
+      .os-tab em {
+        font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+        padding: 1px 6px; border-radius: 999px;
+        background: rgba(16, 185, 129, 0.16); color: var(--emerald);
+      }
+      .dl-note {
+        font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.6;
+        text-align: left;
+      }
+      .dl-note code {
+        display: inline-block; max-width: 100%;
+        font-family: 'JetBrains Mono', monospace; font-size: 11px;
+        padding: 2px 6px; border-radius: 6px;
+        background: var(--bg); border: 1px solid var(--border); color: #cbd5e1;
+        overflow-wrap: anywhere; word-break: break-word;
+      }
+      .dl-note strong { color: #cbd5e1; }
+
       /* Features */
       .section { padding: 52px 0; }
       .section-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; text-align: center; }
@@ -178,18 +210,56 @@
         </p>
 
         <div class="download-panel">
-          <div class="dl-buttons">
-            <a id="btn-setup" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
-              <span>Windows 설치 파일 다운로드</span>
-              <small id="meta-setup">DEA Setup (.exe · x64)</small>
-            </a>
-            <a id="btn-portable" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
-              <span>Windows 포터블 다운로드</span>
-              <small id="meta-portable">설치 없이 바로 실행 (.exe · x64)</small>
-            </a>
+          <div class="os-switch" role="tablist" aria-label="운영체제 선택">
+            <button class="os-tab" type="button" role="tab" data-os="windows" aria-selected="true">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l7.2-1v7.1H3V5.6zm0 12.8l7.2 1v-7h-7.2v6zM11.4 4.4L21 3v8.7h-9.6V4.4zm0 15.2L21 21v-8.7h-9.6v7.3z"/></svg>
+              <span>Windows</span>
+              <em class="os-tab-flag" data-os-flag="windows" hidden>현재 OS</em>
+            </button>
+            <button class="os-tab" type="button" role="tab" data-os="mac" aria-selected="false">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.9-3.6 2.2-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.6.7 2.8.7 1.1 0 1.9-1.1 2.6-2.1.5-.7.9-1.5 1.1-2.3-.1-.1-2.2-1-2.2-3.4zM14.3 5.8c.6-.7 1-1.7.9-2.8-.9.1-2 .6-2.6 1.3-.6.6-1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2z"/></svg>
+              <span>macOS</span>
+              <em class="os-tab-flag" data-os-flag="mac" hidden>현재 OS</em>
+            </button>
           </div>
+
+          <div class="dl-group" data-os-panel="windows">
+            <div class="dl-buttons">
+              <a id="btn-win-setup" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
+                <span>Windows 설치 파일 다운로드</span>
+                <small id="meta-win-setup">DEA Setup (.exe · x64)</small>
+              </a>
+              <a id="btn-win-portable" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
+                <span>Windows 포터블 다운로드</span>
+                <small id="meta-win-portable">설치 없이 바로 실행 (.exe · x64)</small>
+              </a>
+            </div>
+            <p class="dl-note">
+              Windows 10 / 11 (64-bit) · 코드 서명이 없는 빌드이므로 SmartScreen 경고가 뜨면
+              <strong>추가 정보 → 실행</strong>을 선택하세요.
+            </p>
+          </div>
+
+          <div class="dl-group" data-os-panel="mac" hidden>
+            <div class="dl-buttons">
+              <a id="btn-mac-arm64" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
+                <span>Apple Silicon 다운로드</span>
+                <small id="meta-mac-arm64">M1 / M2 / M3 / M4 (.dmg · arm64)</small>
+              </a>
+              <a id="btn-mac-x64" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
+                <span>Intel Mac 다운로드</span>
+                <small id="meta-mac-x64">Intel CPU (.dmg · x64)</small>
+              </a>
+            </div>
+            <p class="dl-note">
+              macOS 11 Big Sur 이상 · 공증(notarization)되지 않은 빌드이므로 최초 실행 시
+              <strong>Finder에서 우클릭 → 열기</strong>를 선택하거나, 차단될 경우 터미널에서
+              <code>xattr -dr com.apple.quarantine /Applications/DEA.app</code> 을 실행하세요.
+            </p>
+          </div>
+
           <div class="dl-meta">
-            <span id="release-date">Windows 10/11 (64-bit) · MIT Open Source</span>
+            <span id="release-date">최신 릴리스 정보 확인 중...</span>
             <div>
               <a id="link-releases" href="https://github.com/cruel-32/dea/releases" target="_blank" rel="noreferrer">모든 릴리스 보기</a>
               ·
@@ -261,46 +331,135 @@
     </footer>
 
     <script>
-      (async function detectLatestRelease() {
-        const owner = 'cruel-32';
-        const repo = 'dea';
-        const apiUrl = `https://api.github.com/repos/${owner}/${repo}/releases/latest`;
+      (function () {
+        const OWNER = 'cruel-32';
+        const REPO = 'dea';
+        const RELEASES_LATEST = `https://github.com/${OWNER}/${REPO}/releases/latest`;
+
         const statusEl = document.getElementById('release-status');
         const dateEl = document.getElementById('release-date');
-        const btnSetup = document.getElementById('btn-setup');
-        const btnPortable = document.getElementById('btn-portable');
-        const metaSetup = document.getElementById('meta-setup');
-        const metaPortable = document.getElementById('meta-portable');
+        const tabs = Array.from(document.querySelectorAll('.os-tab'));
+        const panels = Array.from(document.querySelectorAll('[data-os-panel]'));
 
         const fmtMB = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
-        try {
-          const res = await fetch(apiUrl, { headers: { Accept: 'application/vnd.github+json' } });
-          if (!res.ok) throw new Error('No release yet');
-          const rel = await res.json();
-          const tag = rel.tag_name || 'v0.1.0';
-          const assets = Array.isArray(rel.assets) ? rel.assets : [];
-
-          statusEl.textContent = `최신 버전 ${tag} 자동 감지됨`;
-          if (rel.published_at) {
-            const d = new Date(rel.published_at).toLocaleDateString('ko-KR');
-            dateEl.textContent = `${tag} · 배포일 ${d} · Windows 10/11 (64-bit) · MIT License`;
+        /* ---- 접속 OS 감지 ---- */
+        function detectOS() {
+          const uaPlatform = (navigator.userAgentData && navigator.userAgentData.platform) || '';
+          const ua = navigator.userAgent || '';
+          const platform = navigator.platform || '';
+          if (/macOS/i.test(uaPlatform) || /Mac/i.test(platform) || /Mac OS X|Macintosh/i.test(ua)) {
+            return 'mac';
           }
-
-          const setupAsset = assets.find((a) => /setup.*\.exe$/i.test(a.name));
-          const portableAsset = assets.find((a) => /\.exe$/i.test(a.name) && !/setup/i.test(a.name));
-
-          if (setupAsset) {
-            btnSetup.href = setupAsset.browser_download_url;
-            metaSetup.textContent = `${setupAsset.name} (${fmtMB(setupAsset.size)})`;
-          }
-          if (portableAsset) {
-            btnPortable.href = portableAsset.browser_download_url;
-            metaPortable.textContent = `${portableAsset.name} (${fmtMB(portableAsset.size)})`;
-          }
-        } catch {
-          statusEl.textContent = 'v0.1.0 · Open Source Release';
+          if (/Windows/i.test(uaPlatform) || /Win/i.test(platform) || /Windows/i.test(ua)) return 'windows';
+          return 'windows';
         }
+
+        /* ---- Apple Silicon 추정 (WebGL 렌더러 기반, 실패 시 arm64 기본) ---- */
+        function looksLikeAppleSilicon() {
+          try {
+            const canvas = document.createElement('canvas');
+            const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+            if (!gl) return true;
+            const ext = gl.getExtension('WEBGL_debug_renderer_info');
+            const renderer = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+            if (/Apple M\d/i.test(renderer) || /Apple GPU/i.test(renderer)) return true;
+            if (/Intel|AMD|Radeon/i.test(renderer)) return false;
+          } catch {
+            /* noop */
+          }
+          return true;
+        }
+
+        function selectOS(os) {
+          tabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.os === os)));
+          panels.forEach((panel) => {
+            panel.hidden = panel.dataset.osPanel !== os;
+          });
+        }
+
+        tabs.forEach((tab) => tab.addEventListener('click', () => selectOS(tab.dataset.os)));
+
+        /* ?os=windows / ?os=mac 로 수동 지정 가능, 없으면 접속 OS 자동 감지 */
+        const forcedOS = new URLSearchParams(location.search).get('os');
+        const currentOS = forcedOS === 'windows' || forcedOS === 'mac' ? forcedOS : detectOS();
+        selectOS(currentOS);
+
+        const flag = document.querySelector(`[data-os-flag="${currentOS}"]`);
+        if (flag) flag.hidden = false;
+
+        /* 맥 접속 시 CPU 추정에 따라 기본 추천 버튼을 조정 */
+        if (currentOS === 'mac' && !looksLikeAppleSilicon()) {
+          const arm = document.getElementById('btn-mac-arm64');
+          const intel = document.getElementById('btn-mac-x64');
+          if (arm && intel) {
+            arm.classList.remove('primary');
+            intel.classList.add('primary');
+            intel.parentElement.insertBefore(intel, arm);
+          }
+        }
+
+        /* ---- 최신 릴리스 자산 연결 ---- */
+        const TARGETS = [
+          {
+            btn: 'btn-win-setup',
+            meta: 'meta-win-setup',
+            match: (name) => /\.exe$/i.test(name) && /setup/i.test(name),
+          },
+          {
+            btn: 'btn-win-portable',
+            meta: 'meta-win-portable',
+            match: (name) => /\.exe$/i.test(name) && !/setup/i.test(name),
+          },
+          {
+            btn: 'btn-mac-arm64',
+            meta: 'meta-mac-arm64',
+            match: (name) => /\.dmg$/i.test(name) && /arm64|aarch64|apple.?silicon/i.test(name),
+          },
+          {
+            btn: 'btn-mac-x64',
+            meta: 'meta-mac-x64',
+            match: (name) => /\.dmg$/i.test(name) && !/arm64|aarch64|apple.?silicon/i.test(name),
+          },
+        ];
+
+        (async function loadLatestRelease() {
+          try {
+            const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/releases/latest`, {
+              headers: { Accept: 'application/vnd.github+json' },
+            });
+            if (!res.ok) throw new Error('No release yet');
+            const rel = await res.json();
+            const tag = rel.tag_name || 'v0.1.0';
+            const assets = Array.isArray(rel.assets) ? rel.assets : [];
+
+            statusEl.textContent = `최신 버전 ${tag} 자동 감지됨`;
+            const osLabel = currentOS === 'mac' ? 'macOS' : 'Windows';
+            if (rel.published_at) {
+              const d = new Date(rel.published_at).toLocaleDateString('ko-KR');
+              dateEl.textContent = `${tag} · 배포일 ${d} · ${osLabel} 감지됨 · MIT License`;
+            } else {
+              dateEl.textContent = `${tag} · ${osLabel} 감지됨 · MIT License`;
+            }
+
+            TARGETS.forEach(({ btn, meta, match }) => {
+              const el = document.getElementById(btn);
+              const metaEl = document.getElementById(meta);
+              const asset = assets.find((a) => match(a.name || ''));
+              if (!el) return;
+              if (asset) {
+                el.href = asset.browser_download_url;
+                if (metaEl) metaEl.textContent = `${asset.name} (${fmtMB(asset.size)})`;
+              } else {
+                el.href = RELEASES_LATEST;
+                if (metaEl) metaEl.textContent = '릴리스 페이지에서 확인';
+              }
+            });
+          } catch {
+            statusEl.textContent = 'v0.1.0 · Open Source Release';
+            dateEl.textContent = `${currentOS === 'mac' ? 'macOS' : 'Windows'} · MIT Open Source`;
+          }
+        })();
       })();
     </script>
   </body>

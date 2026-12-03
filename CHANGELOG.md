@@ -2,6 +2,18 @@
 
 All notable changes to **DEA (Data Engineer Anything)** will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- **macOS 데스크톱 빌드**: `npm run electron:build:mac` 스크립트와 electron-builder `mac` 타겟(DMG + ZIP, `x64` / `arm64`) 추가, macOS 앱 아이콘(`build/icon.icns`) 생성
+- **릴리즈 워크플로 확장**: `v*` 태그는 Windows + macOS 빌드를 동시에 수행하고, `win-v*` / `mac-v*` 태그로 플랫폼별 릴리즈 가능 (`workflow_dispatch` 플랫폼 선택 입력 포함)
+- **랜딩 페이지 OS 자동 감지**: 접속 OS(Windows / macOS)를 감지해 해당 플랫폼 다운로드 버튼을 기본 노출, macOS는 Apple Silicon / Intel 선택과 Gatekeeper 해제 안내 제공
+
+### Changed
+- `npm run electron:build` → 플랫폼별 스크립트(`electron:build:win`, `electron:build:mac`)로 분리
+- Electron 창 아이콘을 플랫폼별(`icon.ico` / `icon.png`)로 선택
+- README 다운로드 섹션을 다운로드 페이지 링크로 단순화
+
 ## [0.1.0] - 2026-12-04
 
 ### Added
