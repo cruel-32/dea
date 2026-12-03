@@ -2,7 +2,7 @@
 
 All notable changes to **DEA (Data Engineer Anything)** will be documented in this file.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-04
 
 ### Added
 - **macOS 데스크톱 빌드**: `npm run electron:build:mac` 스크립트와 electron-builder `mac` 타겟(DMG + ZIP, `x64` / `arm64`) 추가, macOS 앱 아이콘(`build/icon.icns`) 생성
