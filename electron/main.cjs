@@ -1,7 +1,13 @@
-const { app, BrowserWindow, dialog, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, Menu, shell } = require('electron');
+const { spawn } = require('child_process');
+const http = require('http');
+const https = require('https');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
+
+const REPO_OWNER = 'cruel-32';
+const REPO_NAME = 'dea';
 
 let mainWindow = null;
 
@@ -408,5 +414,393 @@ ipcMain.handle('dea:watch-model-file', async (_event, filePath) => {
     return { ok: true };
   } catch {
     return { ok: false };
+  }
+});
+
+// ============================================================================
+// GitHub Release Auto-Update (Installer vs Portable aware)
+// ============================================================================
+function getInstallMode() {
+  if (!app.isPackaged) return 'dev';
+  if (process.platform === 'win32') {
+    return process.env.PORTABLE_EXECUTABLE_FILE ? 'portable' : 'installer';
+  }
+  if (process.platform === 'darwin') return 'mac-dmg';
+  return 'unknown';
+}
+
+function getAppInfo() {
+  const pkgPath = path.join(__dirname, '..', 'package.json');
+  let pkgVersion = app.getVersion();
+  try {
+    const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    if (pkg.version) pkgVersion = pkg.version;
+  } catch {
+    // fallback to app.getVersion()
+  }
+  return {
+    version: app.isPackaged ? app.getVersion() : pkgVersion,
+    platform: process.platform,
+    arch: process.arch,
+    isPackaged: app.isPackaged,
+    installMode: getInstallMode(),
+    portableExePath: process.env.PORTABLE_EXECUTABLE_FILE || null,
+    repoOwner: REPO_OWNER,
+    repoName: REPO_NAME,
+  };
+}
+
+function normalizeVersion(raw) {
+  return String(raw || '')
+    .trim()
+    .replace(/^(?:win-|mac-)?v/i, '');
+}
+
+function compareSemver(a, b) {
+  const pa = normalizeVersion(a)
+    .split('-')[0]
+    .split('.')
+    .map((n) => parseInt(n, 10) || 0);
+  const pb = normalizeVersion(b)
+    .split('-')[0]
+    .split('.')
+    .map((n) => parseInt(n, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length, 3); i++) {
+    const da = pa[i] || 0;
+    const db = pb[i] || 0;
+    if (da > db) return 1;
+    if (da < db) return -1;
+  }
+  return 0;
+}
+
+function classifyReleaseAssets(assets) {
+  const list = Array.isArray(assets) ? assets : [];
+  const toInfo = (a) =>
+    a
+      ? {
+          name: a.name,
+          size: a.size,
+          downloadUrl: a.browser_download_url,
+        }
+      : null;
+
+  const winSetup = toInfo(
+    list.find((a) => /\.exe$/i.test(a.name || '') && /setup/i.test(a.name || ''))
+  );
+  const winPortable = toInfo(
+    list.find(
+      (a) =>
+        /\.exe$/i.test(a.name || '') &&
+        !/setup/i.test(a.name || '') &&
+        !/\.blockmap$/i.test(a.name || '')
+    )
+  );
+  const macArm64 = toInfo(
+    list.find((a) => /\.dmg$/i.test(a.name || '') && /arm64|aarch64/i.test(a.name || '')) ||
+      list.find((a) => /\.zip$/i.test(a.name || '') && /arm64|aarch64/i.test(a.name || ''))
+  );
+  const macX64 = toInfo(
+    list.find((a) => /\.dmg$/i.test(a.name || '') && !/arm64|aarch64/i.test(a.name || '')) ||
+      list.find((a) => /\.zip$/i.test(a.name || '') && !/arm64|aarch64/i.test(a.name || ''))
+  );
+
+  return { winSetup, winPortable, macArm64, macX64 };
+}
+
+function pickMatchedAsset(allTargets, info) {
+  if (info.platform === 'win32') {
+    if (info.installMode === 'portable') return allTargets.winPortable;
+    return allTargets.winSetup;
+  }
+  if (info.platform === 'darwin') {
+    return info.arch === 'arm64' ? allTargets.macArm64 : allTargets.macX64;
+  }
+  return null;
+}
+
+function fetchJson(url) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      {
+        headers: {
+          'User-Agent': `DEA-Modeler/${app.getVersion()}`,
+          Accept: 'application/vnd.github+json',
+        },
+      },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          fetchJson(res.headers.location).then(resolve, reject);
+          return;
+        }
+        let raw = '';
+        res.setEncoding('utf8');
+        res.on('data', (chunk) => {
+          raw += chunk;
+        });
+        res.on('end', () => {
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            try {
+              resolve(JSON.parse(raw));
+            } catch (e) {
+              reject(new Error('GitHub 릴리스 응답을 파싱하지 못했습니다.'));
+            }
+          } else {
+            reject(new Error(`GitHub API 오류 (HTTP ${res.statusCode})`));
+          }
+        });
+      }
+    );
+    req.setTimeout(12000, () => {
+      req.destroy(new Error('GitHub 서버 응답 시간이 초과되었습니다.'));
+    });
+    req.on('error', reject);
+  });
+}
+
+function downloadFileWithProgress(url, destPath, onProgress, redirectCount = 0) {
+  return new Promise((resolve, reject) => {
+    if (redirectCount > 6) {
+      reject(new Error('리다이렉트 횟수가 너무 많습니다.'));
+      return;
+    }
+    const client = url.startsWith('http://') ? http : https;
+    const req = client.get(
+      url,
+      {
+        headers: {
+          'User-Agent': `DEA-Modeler/${app.getVersion()}`,
+          Accept: 'application/octet-stream',
+        },
+      },
+      (res) => {
+        if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+          res.resume();
+          downloadFileWithProgress(res.headers.location, destPath, onProgress, redirectCount + 1).then(
+            resolve,
+            reject
+          );
+          return;
+        }
+        if (res.statusCode < 200 || res.statusCode >= 300) {
+          res.resume();
+          reject(new Error(`다운로드 실패 (HTTP ${res.statusCode})`));
+          return;
+        }
+        const total = parseInt(res.headers['content-length'] || '0', 10) || 0;
+        let transferred = 0;
+        const out = fs.createWriteStream(destPath);
+        res.on('data', (chunk) => {
+          transferred += chunk.length;
+          if (onProgress) {
+            const percent = total > 0 ? Math.min(100, Math.round((transferred / total) * 100)) : 0;
+            onProgress({ transferred, total, percent });
+          }
+        });
+        res.pipe(out);
+        out.on('finish', () => {
+          out.close(() => resolve(destPath));
+        });
+        out.on('error', (err) => {
+          fs.unlink(destPath, () => {});
+          reject(err);
+        });
+        res.on('error', (err) => {
+          out.destroy();
+          fs.unlink(destPath, () => {});
+          reject(err);
+        });
+      }
+    );
+    req.setTimeout(30000, () => {
+      req.destroy(new Error('다운로드 연결 시간이 초과되었습니다.'));
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendUpdateProgress(payload) {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('dea:update-progress', payload);
+  }
+}
+
+ipcMain.handle('dea:get-app-info', async () => getAppInfo());
+
+ipcMain.handle('dea:open-external', async (_event, url) => {
+  if (typeof url === 'string' && /^https?:\/\//i.test(url)) {
+    await shell.openExternal(url);
+    return { ok: true };
+  }
+  return { ok: false, error: '허용되지 않는 URL입니다.' };
+});
+
+ipcMain.handle('dea:check-update', async () => {
+  const info = getAppInfo();
+  try {
+    const release = await fetchJson(
+      `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`
+    );
+    const latestTag = release.tag_name || '';
+    const latestVersion = normalizeVersion(latestTag);
+    const hasUpdate = compareSemver(latestVersion, info.version) > 0;
+    const allTargets = classifyReleaseAssets(release.assets);
+    const matchedAsset = pickMatchedAsset(allTargets, info);
+
+    return {
+      ok: true,
+      currentVersion: info.version,
+      latestVersion,
+      latestTag,
+      releaseName: release.name || latestTag,
+      releaseNotes: release.body || '',
+      publishedAt: release.published_at || '',
+      releaseUrl: release.html_url || `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases/latest`,
+      hasUpdate,
+      installMode: info.installMode,
+      platform: info.platform,
+      arch: info.arch,
+      portableExePath: info.portableExePath,
+      matchedAsset,
+      allTargets,
+    };
+  } catch (err) {
+    return {
+      ok: false,
+      currentVersion: info.version,
+      installMode: info.installMode,
+      platform: info.platform,
+      arch: info.arch,
+      portableExePath: info.portableExePath,
+      error: err.message || '릴리스 정보를 확인하지 못했습니다.',
+    };
+  }
+});
+
+ipcMain.handle('dea:download-and-apply-update', async (_event, { downloadUrl, fileName, mode }) => {
+  if (
+    typeof downloadUrl !== 'string' ||
+    !/^https:\/\/(github\.com\/cruel-32\/dea\/|objects\.githubusercontent\.com\/|release-assets\.githubusercontent\.com\/)/i.test(
+      downloadUrl
+    )
+  ) {
+    return { ok: false, error: '신뢰할 수 없는 다운로드 주소입니다.' };
+  }
+
+  const info = getAppInfo();
+  const safeName = path.basename(fileName || 'DEA-update.bin').replace(/[<>:"/\\|?*]/g, '_');
+  const applyMode = mode || info.installMode;
+
+  try {
+    let destPath = path.join(os.tmpdir(), safeName);
+    if (applyMode === 'mac-dmg' || applyMode === 'download-only') {
+      destPath = path.join(app.getPath('downloads'), safeName);
+    } else if (applyMode === 'portable' && info.portableExePath) {
+      const portableDir = path.dirname(info.portableExePath);
+      try {
+        fs.accessSync(portableDir, fs.constants.W_OK);
+        destPath = path.join(portableDir, `${safeName}.new`);
+      } catch {
+        destPath = path.join(app.getPath('downloads'), safeName);
+      }
+    }
+
+    sendUpdateProgress({
+      status: 'downloading',
+      percent: 0,
+      transferred: 0,
+      total: 0,
+      message: `${safeName} 다운로드 중...`,
+    });
+
+    await downloadFileWithProgress(downloadUrl, destPath, ({ transferred, total, percent }) => {
+      sendUpdateProgress({
+        status: 'downloading',
+        percent,
+        transferred,
+        total,
+        message: `${safeName} 다운로드 중 (${percent}%)`,
+      });
+    });
+
+    if (applyMode === 'installer' && process.platform === 'win32') {
+      sendUpdateProgress({
+        status: 'applying',
+        percent: 100,
+        transferred: 0,
+        total: 0,
+        message: '설치 프로그램을 실행하고 앱을 종료합니다...',
+      });
+      const child = spawn(destPath, [], { detached: true, stdio: 'ignore' });
+      child.unref();
+      setTimeout(() => app.quit(), 450);
+      return { ok: true, action: 'installer-launched', filePath: destPath };
+    }
+
+    if (applyMode === 'portable' && process.platform === 'win32' && info.portableExePath && destPath.endsWith('.new')) {
+      sendUpdateProgress({
+        status: 'applying',
+        percent: 100,
+        transferred: 0,
+        total: 0,
+        message: '포터블 실행 파일을 교체하고 재시작합니다...',
+      });
+      const batchPath = path.join(os.tmpdir(), `dea-portable-update-${Date.now()}.cmd`);
+      const targetExe = info.portableExePath;
+      const script = [
+        '@echo off',
+        'chcp 65001 >nul',
+        'timeout /t 2 /nobreak >nul',
+        `move /y "${destPath}" "${targetExe}" >nul`,
+        'if errorlevel 1 (',
+        '  timeout /t 2 /nobreak >nul',
+        `  move /y "${destPath}" "${targetExe}" >nul`,
+        ')',
+        `start "" "${targetExe}"`,
+        'del "%~f0"',
+      ].join('\r\n');
+      fs.writeFileSync(batchPath, script, 'utf8');
+      const child = spawn('cmd.exe', ['/c', batchPath], {
+        detached: true,
+        stdio: 'ignore',
+        windowsHide: true,
+      });
+      child.unref();
+      setTimeout(() => app.quit(), 450);
+      return { ok: true, action: 'portable-replaced', filePath: targetExe };
+    }
+
+    if (applyMode === 'mac-dmg' && process.platform === 'darwin') {
+      sendUpdateProgress({
+        status: 'done',
+        percent: 100,
+        transferred: 0,
+        total: 0,
+        message: 'DMG 이미지를 여는 중...',
+      });
+      await shell.openPath(destPath);
+      return { ok: true, action: 'dmg-opened', filePath: destPath };
+    }
+
+    sendUpdateProgress({
+      status: 'done',
+      percent: 100,
+      transferred: 0,
+      total: 0,
+      message: `다운로드 완료: ${destPath}`,
+    });
+    shell.showItemInFolder(destPath);
+    return { ok: true, action: 'downloaded', filePath: destPath };
+  } catch (err) {
+    sendUpdateProgress({
+      status: 'error',
+      percent: 0,
+      transferred: 0,
+      total: 0,
+      message: err.message || '업데이트 다운로드 실패',
+    });
+    return { ok: false, error: err.message || '업데이트 다운로드 실패' };
   }
 });

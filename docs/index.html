@@ -6,327 +6,1348 @@
     <title>DEA — Data Engineer Anything</title>
     <meta
       name="description"
-      content="DEA (Data Engineer Anything) — 12개 DBMS 최신 버전, ER 다이어그램, SQL 정공학/역공학, Claude Code/Codex 스킬 및 MCP 서버를 내장한 오픈소스 데이터 모델링 스튜디오"
+      content="DEA (Data Engineer Anything) — 12개 DBMS 최신 버전, ER 다이어그램, SQL 정공학/역공학, 앱 내 자동 업데이트, Claude Code/Codex 스킬 및 MCP 서버를 내장한 오픈소스 데이터 모델링 스튜디오"
     />
     <link rel="icon" type="image/png" href="./icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
     <style>
       :root {
         --bg: #080d1a;
+        --bg-soft: #0c1324;
         --panel: #0f172a;
         --elevated: #162036;
         --border: #23314d;
+        --border-subtle: rgba(35, 49, 77, 0.72);
         --text: #f1f5f9;
         --muted: #94a3b8;
-        --cyan: #06b6d4;
+        --dim: #64748b;
         --blue: #2563eb;
-        --violet: #8b5cf6;
+        --blue-bright: #3b82f6;
+        --cyan: #06b6d4;
         --emerald: #10b981;
+        --amber: #f59e0b;
+        --violet: #8b5cf6;
       }
-      * { box-sizing: border-box; margin: 0; padding: 0; }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
       body {
-        font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+        font-family: 'Manrope', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
         background:
-          radial-gradient(900px 500px at 50% -10%, rgba(37, 99, 235, 0.22), transparent 70%),
-          radial-gradient(600px 400px at 85% 15%, rgba(6, 182, 212, 0.14), transparent 65%),
+          radial-gradient(880px 460px at 50% -6%, rgba(37, 99, 235, 0.24), transparent 70%),
+          radial-gradient(560px 360px at 85% 12%, rgba(6, 182, 212, 0.12), transparent 65%),
           var(--bg);
         color: var(--text);
         line-height: 1.6;
         min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
       }
-      a { color: inherit; text-decoration: none; }
-      .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
 
-      /* Nav */
-      nav {
-        position: sticky; top: 0; z-index: 40;
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .container {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* Top Navigation */
+      header.navigation {
+        position: sticky;
+        top: 0;
+        z-index: 40;
         backdrop-filter: blur(12px);
-        background: rgba(8, 13, 26, 0.78);
-        border-bottom: 1px solid rgba(35, 49, 77, 0.7);
+        background: rgba(8, 13, 26, 0.8);
+        border-bottom: 1px solid var(--border-subtle);
       }
+
       .nav-inner {
-        height: 64px; display: flex; align-items: center; justify-content: space-between;
+        height: 62px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
       }
-      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 16px; }
-      .brand img { width: 32px; height: 32px; border-radius: 8px; }
-      .brand small { color: var(--muted); font-weight: 500; font-size: 12px; }
-      .nav-links { display: flex; align-items: center; gap: 20px; font-size: 13.5px; color: var(--muted); }
-      .nav-links a:hover { color: var(--text); }
-      .badge-oss {
-        font-family: 'JetBrains Mono', monospace; font-size: 11px;
-        padding: 3px 9px; border-radius: 999px;
-        background: rgba(16, 185, 129, 0.14); color: var(--emerald);
-        border: 1px solid rgba(16, 185, 129, 0.35);
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: -0.02em;
+      }
+
+      .brand img {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+
+      .brand small {
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 12.5px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .nav-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: color 0.14s;
+      }
+
+      .nav-links a:hover {
+        color: var(--text);
       }
 
       /* Hero */
-      .hero { padding: 76px 0 56px; text-align: center; }
-      .version-pill {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 5px 14px; border-radius: 999px;
-        background: rgba(37, 99, 235, 0.14); border: 1px solid rgba(59, 130, 246, 0.35);
-        font-size: 12.5px; color: #93c5fd; margin-bottom: 22px;
+      .hero {
+        padding: 68px 0 40px;
+        text-align: center;
       }
-      .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+
+      .hero-icon {
+        width: 76px;
+        height: 76px;
+        border-radius: 18px;
+        margin-bottom: 18px;
+        box-shadow: 0 16px 40px rgba(37, 99, 235, 0.3);
+        border: 1px solid rgba(148, 163, 184, 0.18);
+      }
+
+      .eyebrow {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: #60a5fa;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+      }
+
       .hero h1 {
-        font-size: clamp(34px, 5vw, 54px); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.18;
         margin-bottom: 16px;
       }
+
       .gradient-text {
         background: linear-gradient(135deg, #38bdf8, #3b82f6 55%, #a78bfa);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      }
-      .hero p {
-        max-width: 680px; margin: 0 auto 32px; color: var(--muted); font-size: 16px;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
       }
 
-      /* Download Box */
+      .hero-sub {
+        max-width: 620px;
+        margin: 0 auto 30px;
+        color: var(--muted);
+        font-size: 15.5px;
+      }
+
+      /* Download Panel */
       .download-panel {
-        max-width: 720px; margin: 0 auto;
-        background: var(--panel); border: 1px solid var(--border);
-        border-radius: 16px; padding: 24px;
-        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        max-width: 720px;
+        margin: 0 auto;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.48);
       }
+
+      .os-switch {
+        display: flex;
+        gap: 6px;
+        padding: 4px;
+        margin-bottom: 16px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 11px;
+      }
+
+      .os-tab {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border: 0;
+        border-radius: 8px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 600;
+        background: transparent;
+        color: var(--muted);
+        transition: background 0.14s, color 0.14s;
+      }
+
+      .os-tab:hover {
+        color: var(--text);
+      }
+
+      .os-tab[aria-selected='true'] {
+        background: var(--elevated);
+        color: var(--text);
+      }
+
+      .os-tab svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .os-tab em {
+        font-style: normal;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.16);
+        color: var(--emerald);
+      }
+
       .dl-buttons {
-        display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 14px;
       }
+
       .dl-btn {
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        gap: 3px; padding: 15px 18px; border-radius: 11px;
-        font-weight: 700; font-size: 14.5px; transition: transform 0.14s, filter 0.14s, border-color 0.14s;
-        border: 1px solid var(--border); background: var(--elevated);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 14px 18px;
+        border-radius: 11px;
+        font-weight: 700;
+        font-size: 14.5px;
+        transition: transform 0.14s, filter 0.14s, border-color 0.14s;
+        border: 1px solid var(--border);
+        background: var(--elevated);
       }
+
       .dl-btn.primary {
         background: linear-gradient(135deg, var(--blue), #0284c7);
-        border-color: transparent; color: #fff;
+        border-color: transparent;
+        color: #fff;
       }
-      .dl-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
-      .dl-btn small { font-size: 11.5px; font-weight: 500; opacity: 0.85; font-family: 'JetBrains Mono', monospace; }
+
+      .dl-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.08);
+      }
+
+      .dl-btn small {
+        font-size: 11.5px;
+        font-weight: 500;
+        opacity: 0.85;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
       .dl-meta {
-        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-        gap: 10px; font-size: 12px; color: var(--muted); padding-top: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted);
+        padding-top: 12px;
         border-top: 1px solid var(--border);
       }
-      .dl-meta a { color: #60a5fa; }
-      .dl-meta a:hover { text-decoration: underline; }
 
-      /* OS switch */
-      .os-switch {
-        display: flex; gap: 6px; padding: 4px; margin-bottom: 16px;
-        background: var(--bg); border: 1px solid var(--border); border-radius: 11px;
+      .version-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: #cbd5e1;
       }
-      .os-tab {
-        flex: 1; display: flex; align-items: center; justify-content: center; gap: 7px;
-        padding: 9px 12px; border: 0; border-radius: 8px; cursor: pointer;
-        font-family: inherit; font-size: 13.5px; font-weight: 600;
-        background: transparent; color: var(--muted); transition: background 0.14s, color 0.14s;
-      }
-      .os-tab:hover { color: var(--text); }
-      .os-tab[aria-selected='true'] { background: var(--elevated); color: var(--text); }
-      .os-tab svg { width: 15px; height: 15px; }
-      .os-tab em {
-        font-style: normal; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-        padding: 1px 6px; border-radius: 999px;
-        background: rgba(16, 185, 129, 0.16); color: var(--emerald);
-      }
-      .dl-note {
-        font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.6;
-        text-align: left;
-      }
-      .dl-note code {
-        display: inline-block; max-width: 100%;
-        font-family: 'JetBrains Mono', monospace; font-size: 11px;
-        padding: 2px 6px; border-radius: 6px;
-        background: var(--bg); border: 1px solid var(--border); color: #cbd5e1;
-        overflow-wrap: anywhere; word-break: break-word;
-      }
-      .dl-note strong { color: #cbd5e1; }
 
-      /* Features */
-      .section { padding: 52px 0; }
-      .section-title { font-size: 24px; font-weight: 800; margin-bottom: 8px; text-align: center; }
-      .section-sub { color: var(--muted); text-align: center; margin-bottom: 32px; font-size: 14.5px; }
-      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-      .card {
-        background: var(--panel); border: 1px solid var(--border);
-        border-radius: 13px; padding: 20px;
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--emerald);
+        box-shadow: 0 0 8px var(--emerald);
       }
-      .card h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; }
-      .card p { font-size: 13px; color: var(--muted); }
-      .tag-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 860px; margin: 0 auto; }
-      .db-tag {
-        font-family: 'JetBrains Mono', monospace; font-size: 12px;
-        padding: 6px 12px; border-radius: 8px;
-        background: var(--panel); border: 1px solid var(--border); color: #cbd5e1;
+
+      .dl-meta a {
+        color: #60a5fa;
       }
-      .db-tag span { color: var(--cyan); }
+
+      .dl-meta a:hover {
+        text-decoration: underline;
+      }
+
+      .hero-footnote {
+        margin-top: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 12.5px;
+        color: var(--dim);
+      }
+
+      .badge-mit {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.14);
+        color: var(--emerald);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+
+      /* Coded App UI Showcase */
+      .showcase {
+        padding: 28px 0 64px;
+      }
+
+      .workspace {
+        background: #0b1120;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+      }
+
+      .ws-titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        background: #0f172a;
+        border-bottom: 1px solid var(--border);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .ws-dots {
+        display: flex;
+        gap: 6px;
+      }
+
+      .ws-dots i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: block;
+      }
+
+      .ws-dots i:nth-child(1) { background: #ef4444; }
+      .ws-dots i:nth-child(2) { background: #f59e0b; }
+      .ws-dots i:nth-child(3) { background: #10b981; }
+
+      .ws-title {
+        font-weight: 700;
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      .ws-file-pill {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: rgba(37, 99, 235, 0.16);
+        color: #93c5fd;
+        border: 1px solid rgba(59, 130, 246, 0.35);
+      }
+
+      .ws-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 8px 14px;
+        background: #111b30;
+        border-bottom: 1px solid var(--border);
+        font-size: 11.5px;
+      }
+
+      .ws-tb-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .ws-chip {
+        padding: 3px 9px;
+        border-radius: 6px;
+        background: var(--elevated);
+        border: 1px solid var(--border);
+        color: #cbd5e1;
+        font-weight: 600;
+      }
+
+      .ws-chip.active {
+        background: rgba(37, 99, 235, 0.24);
+        border-color: rgba(59, 130, 246, 0.5);
+        color: #fff;
+      }
+
+      .ws-chip.update {
+        background: rgba(16, 185, 129, 0.14);
+        border-color: rgba(16, 185, 129, 0.4);
+        color: #34d399;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .ws-body {
+        display: grid;
+        grid-template-columns: 185px 1fr 245px;
+        min-height: 360px;
+      }
+
+      .ws-sidebar {
+        background: #0d1527;
+        border-right: 1px solid var(--border);
+        padding: 12px;
+        font-size: 11.5px;
+      }
+
+      .ws-side-title {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dim);
+        margin: 10px 0 6px;
+      }
+
+      .ws-side-title:first-child {
+        margin-top: 0;
+      }
+
+      .ws-tree-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 8px;
+        border-radius: 6px;
+        color: var(--muted);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+      }
+
+      .ws-tree-item.selected {
+        background: rgba(37, 99, 235, 0.2);
+        color: #fff;
+      }
+
+      .ws-tree-badge {
+        font-size: 10px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--elevated);
+        color: var(--cyan);
+      }
+
+      .ws-canvas {
+        position: relative;
+        padding: 18px;
+        background-color: #09101f;
+        background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+        background-size: 18px 18px;
+        overflow: hidden;
+      }
+
+      .ws-erd-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .ws-erd-grid {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px 36px;
+        align-items: start;
+      }
+
+      .erd-card {
+        background: #0f172a;
+        border: 1px solid #2b3d60;
+        border-radius: 9px;
+        overflow: hidden;
+        box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4);
+      }
+
+      .erd-card.selected {
+        border-color: var(--blue-bright);
+        box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25), 0 14px 30px rgba(0, 0, 0, 0.45);
+      }
+
+      .erd-card-head {
+        padding: 6px 10px;
+        font-size: 11.5px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        color: #fff;
+      }
+
+      .erd-card-head.blue { background: linear-gradient(90deg, #1d4ed8, #2563eb); }
+      .erd-card-head.cyan { background: linear-gradient(90deg, #0e7490, #0891b2); }
+      .erd-card-head.violet { background: linear-gradient(90deg, #6d28d9, #7c3aed); }
+
+      .erd-card-head small {
+        font-weight: 500;
+        opacity: 0.85;
+        font-size: 10px;
+      }
+
+      .erd-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        padding: 4px 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        border-top: 1px solid rgba(35, 49, 77, 0.65);
+        color: #cbd5e1;
+      }
+
+      .erd-key {
+        font-size: 9px;
+        font-weight: 700;
+        padding: 1px 4px;
+        border-radius: 3px;
+        margin-right: 5px;
+      }
+
+      .erd-key.pk { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+      .erd-key.fk { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+      .erd-type { color: var(--dim); font-size: 10px; }
+
+      .ws-inspector {
+        background: #0d1527;
+        border-left: 1px solid var(--border);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .ws-insp-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11.5px;
+        font-weight: 700;
+      }
+
+      .ws-insp-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: rgba(6, 182, 212, 0.15);
+        color: var(--cyan);
+      }
+
+      .ws-sql-block {
+        background: #080d1a;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 10.5px;
+        line-height: 1.65;
+        color: #cbd5e1;
+      }
+
+      .sql-kw { color: #60a5fa; font-weight: 600; }
+      .sql-ty { color: #34d399; }
+      .sql-id { color: #f8fafc; }
+      .sql-cm { color: #64748b; }
+
+      .showcase-caption {
+        margin-top: 12px;
+        text-align: center;
+        font-size: 12px;
+        color: var(--dim);
+      }
+
+      /* Features Bento Grid */
+      .section {
+        padding: 56px 0;
+      }
+
+      .section-header-split {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 28px;
+      }
+
+      .section-header-split h2 {
+        font-size: clamp(22px, 3vw, 30px);
+        font-weight: 800;
+        letter-spacing: -0.025em;
+        line-height: 1.25;
+      }
+
+      .section-header-split p {
+        max-width: 400px;
+        font-size: 14px;
+        color: var(--muted);
+        text-align: right;
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+      }
+
+      .feature-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color 0.16s;
+      }
+
+      .feature-card:hover {
+        border-color: #364c76;
+      }
+
+      .feature-wide {
+        grid-column: span 2;
+      }
+
+      .feature-glyph {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 16px;
+        font-weight: 700;
+        background: rgba(37, 99, 235, 0.14);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: #60a5fa;
+      }
+
+      .feature-card h3 {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .feature-card p {
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .micro-demo {
+        margin-top: 6px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+
+      .micro-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 7px 11px;
+        border-radius: 8px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        font-size: 12px;
+        font-family: 'JetBrains Mono', monospace;
+      }
+
+      .micro-row .status-ok {
+        color: var(--emerald);
+      }
+
+      .micro-row .status-muted {
+        color: #60a5fa;
+      }
+
+      .pill-row {
+        margin-top: 6px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+
+      .pill-tag {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11.5px;
+        padding: 4px 10px;
+        border-radius: 7px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: #cbd5e1;
+      }
+
+      .pill-tag.accent {
+        border-color: rgba(59, 130, 246, 0.4);
+        color: #93c5fd;
+        background: rgba(37, 99, 235, 0.12);
+      }
+
+      /* Installation & Release Notes */
+      .details-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 24px;
+        align-items: start;
+      }
+
+      .details-left h2 {
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        margin-bottom: 10px;
+      }
+
+      .details-left .lead {
+        font-size: 14px;
+        color: var(--muted);
+        margin-bottom: 18px;
+      }
+
+      .guide-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .guide-list li {
+        padding: 13px 15px;
+        border-radius: 11px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .guide-list strong {
+        display: block;
+        color: var(--text);
+        font-size: 13.5px;
+        margin-bottom: 3px;
+      }
+
+      .guide-list code {
+        display: inline-block;
+        margin-top: 4px;
+        max-width: 100%;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 11px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: #cbd5e1;
+        overflow-wrap: anywhere;
+      }
+
+      .release-card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 22px;
+      }
+
+      .release-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .release-card-head a {
+        color: #60a5fa;
+      }
+
+      .release-card-head a:hover {
+        text-decoration: underline;
+      }
+
+      .release-card h3 {
+        font-size: 20px;
+        font-weight: 800;
+        font-family: 'JetBrains Mono', monospace;
+        margin-bottom: 12px;
+      }
+
+      .release-notes-body {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.65;
+        white-space: pre-wrap;
+        word-break: break-word;
+        max-height: 260px;
+        overflow-y: auto;
+      }
+
+      /* Closing CTA */
+      .closing {
+        border-top: 1px solid var(--border);
+        padding: 36px 0;
+        margin-top: 24px;
+      }
+
+      .closing-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+
+      .closing-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .closing-left img {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+      }
+
+      .closing-left h2 {
+        font-size: 18px;
+        font-weight: 800;
+      }
+
+      .closing-left p {
+        font-size: 13.5px;
+        color: var(--muted);
+      }
+
+      .btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 18px;
+        border-radius: 10px;
+        background: var(--elevated);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        font-weight: 700;
+        transition: border-color 0.14s, transform 0.14s;
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--blue-bright);
+        transform: translateY(-1px);
+      }
 
       /* Footer */
       footer {
-        border-top: 1px solid var(--border); padding: 28px 0; margin-top: 40px;
-        color: var(--muted); font-size: 12.5px; text-align: center;
+        border-top: 1px solid var(--border-subtle);
+        padding: 24px 0 36px;
+        font-size: 12.5px;
+        color: var(--dim);
       }
-      @media (max-width: 780px) {
-        .dl-buttons, .grid-3 { grid-template-columns: 1fr; }
-        .nav-links { display: none; }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .footer-inner a {
+        color: var(--muted);
+      }
+
+      .footer-inner a:hover {
+        color: var(--text);
+      }
+
+      @media (max-width: 920px) {
+        .ws-body {
+          grid-template-columns: 1fr;
+        }
+        .ws-sidebar,
+        .ws-inspector {
+          border: 0;
+          border-top: 1px solid var(--border);
+        }
+        .feature-grid {
+          grid-template-columns: 1fr;
+        }
+        .feature-wide {
+          grid-column: span 1;
+        }
+        .details-grid {
+          grid-template-columns: 1fr;
+        }
+        .section-header-split {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .section-header-split p {
+          text-align: left;
+        }
+      }
+
+      @media (max-width: 680px) {
+        .dl-buttons,
+        .ws-erd-grid {
+          grid-template-columns: 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
       }
     </style>
   </head>
   <body>
-    <nav>
+    <header class="navigation">
       <div class="container nav-inner">
-        <div class="brand">
+        <a class="brand" href="#">
           <img src="./icon.png" alt="DEA Icon" />
           <span>DEA</span>
           <small>Data Engineer Anything</small>
-        </div>
-        <div class="nav-links">
+        </a>
+        <nav class="nav-links" aria-label="주요 메뉴">
           <a href="#features">주요 기능</a>
-          <a href="#dialects">지원 DB</a>
-          <a href="https://github.com/cruel-32/dea" target="_blank" rel="noreferrer">GitHub</a>
-          <span class="badge-oss">MIT Open Source</span>
-        </div>
+          <a href="#installation">설치 안내</a>
+          <a href="https://github.com/cruel-32/dea" target="_blank" rel="noreferrer">GitHub ↗</a>
+        </nav>
       </div>
-    </nav>
+    </header>
 
-    <section class="hero">
-      <div class="container">
-        <div class="version-pill">
-          <span class="dot"></span>
-          <span id="release-status">최신 릴리스 확인 중...</span>
+    <main>
+      <!-- Hero & OS-Aware Download Panel -->
+      <section class="hero">
+        <div class="container">
+          <img class="hero-icon" src="./icon.png" alt="DEA App Icon" />
+          <div class="eyebrow">Open Source Data Modeling Studio</div>
+          <h1>
+            <span class="gradient-text">데이터 모델링과 AI 협업을</span><br />
+            한 화면에서 빠르게
+          </h1>
+          <p class="hero-sub">
+            ER 다이어그램 설계, 12개 DBMS 최신 버전 SQL 정공학·역공학, 라이브 DB 동기화,
+            그리고 Claude Code / Codex용 스킬과 MCP 서버를 기본 내장한 무료 데스크톱 앱입니다.
+          </p>
+
+          <div id="download" class="download-panel">
+            <div class="os-switch" role="tablist" aria-label="운영체제 선택">
+              <button class="os-tab" type="button" role="tab" data-os="windows" aria-selected="true">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M3 5.6l7.2-1v7.1H3V5.6zm0 12.8l7.2 1v-7h-7.2v6zM11.4 4.4L21 3v8.7h-9.6V4.4zm0 15.2L21 21v-8.7h-9.6v7.3z" />
+                </svg>
+                <span>Windows</span>
+                <em data-os-flag="windows" hidden>현재 OS</em>
+              </button>
+              <button class="os-tab" type="button" role="tab" data-os="mac" aria-selected="false">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.9-3.6 2.2-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.6.7 2.8.7 1.1 0 1.9-1.1 2.6-2.1.5-.7.9-1.5 1.1-2.3-.1-.1-2.2-1-2.2-3.4zM14.3 5.8c.6-.7 1-1.7.9-2.8-.9.1-2 .6-2.6 1.3-.6.6-1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2z" />
+                </svg>
+                <span>macOS</span>
+                <em data-os-flag="mac" hidden>현재 OS</em>
+              </button>
+            </div>
+
+            <div class="dl-group" data-os-panel="windows">
+              <div class="dl-buttons">
+                <a id="btn-win-setup" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
+                  <span>Windows 설치 파일 다운로드</span>
+                  <small id="meta-win-setup">DEA Setup (.exe · x64)</small>
+                </a>
+                <a id="btn-win-portable" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
+                  <span>Windows 포터블 다운로드</span>
+                  <small id="meta-win-portable">설치 없이 바로 실행 (.exe · x64)</small>
+                </a>
+              </div>
+            </div>
+
+            <div class="dl-group" data-os-panel="mac" hidden>
+              <div class="dl-buttons">
+                <a id="btn-mac-arm64" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
+                  <span>Apple Silicon 다운로드</span>
+                  <small id="meta-mac-arm64">M1 / M2 / M3 / M4 (.dmg · arm64)</small>
+                </a>
+                <a id="btn-mac-x64" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
+                  <span>Intel Mac 다운로드</span>
+                  <small id="meta-mac-x64">Intel CPU (.dmg · x64)</small>
+                </a>
+              </div>
+            </div>
+
+            <div class="dl-meta">
+              <span class="version-inline">
+                <span class="dot"></span>
+                <span id="release-status">최신 릴리스 확인 중...</span>
+              </span>
+              <div>
+                <a href="https://github.com/cruel-32/dea/releases" target="_blank" rel="noreferrer">모든 릴리스</a>
+                ·
+                <a href="https://github.com/cruel-32/dea" target="_blank" rel="noreferrer">GitHub 저장소</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-footnote">
+            <span class="badge-mit">MIT</span>
+            <span>Windows · macOS</span>
+            <span>/</span>
+            <span>12개 DBMS 최신 버전 · 설치/포터블 구분 업데이트 · AI 스킬 &amp; MCP 내장</span>
+          </div>
         </div>
-        <h1>
-          <span class="gradient-text">Data Engineer Anything</span><br />
-          오픈소스 데이터 모델링 스튜디오
-        </h1>
-        <p>
-          ER 다이어그램 설계, 12개 DBMS 최신 버전 정공학·역공학, 스키마 비교, 라이브 DB 동기화,
-          그리고 Claude Code / Codex용 스킬과 MCP 서버를 하나로 통합한 무료 오픈소스 데스크톱 앱입니다.
-        </p>
+      </section>
 
-        <div class="download-panel">
-          <div class="os-switch" role="tablist" aria-label="운영체제 선택">
-            <button class="os-tab" type="button" role="tab" data-os="windows" aria-selected="true">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.6l7.2-1v7.1H3V5.6zm0 12.8l7.2 1v-7h-7.2v6zM11.4 4.4L21 3v8.7h-9.6V4.4zm0 15.2L21 21v-8.7h-9.6v7.3z"/></svg>
-              <span>Windows</span>
-              <em class="os-tab-flag" data-os-flag="windows" hidden>현재 OS</em>
-            </button>
-            <button class="os-tab" type="button" role="tab" data-os="mac" aria-selected="false">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.7c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.3-.1-2.6.8-3.2.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.9-3.6 2.2-1.5 2.6-.4 6.5 1.1 8.6.7 1 1.6 2.2 2.7 2.1 1.1 0 1.5-.7 2.8-.7 1.3 0 1.6.7 2.8.7 1.1 0 1.9-1.1 2.6-2.1.5-.7.9-1.5 1.1-2.3-.1-.1-2.2-1-2.2-3.4zM14.3 5.8c.6-.7 1-1.7.9-2.8-.9.1-2 .6-2.6 1.3-.6.6-1 1.7-.9 2.7 1 .1 2-.5 2.6-1.2z"/></svg>
-              <span>macOS</span>
-              <em class="os-tab-flag" data-os-flag="mac" hidden>현재 OS</em>
-            </button>
-          </div>
-
-          <div class="dl-group" data-os-panel="windows">
-            <div class="dl-buttons">
-              <a id="btn-win-setup" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
-                <span>Windows 설치 파일 다운로드</span>
-                <small id="meta-win-setup">DEA Setup (.exe · x64)</small>
-              </a>
-              <a id="btn-win-portable" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
-                <span>Windows 포터블 다운로드</span>
-                <small id="meta-win-portable">설치 없이 바로 실행 (.exe · x64)</small>
-              </a>
+      <!-- Coded App UI Showcase -->
+      <section class="showcase" aria-label="DEA 작업 화면 미리보기">
+        <div class="container">
+          <div class="workspace">
+            <div class="ws-titlebar">
+              <div class="ws-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="ws-title">DEA — Data Engineer Anything</div>
+              <span class="ws-file-pill">commerce.ndm.json · PostgreSQL 19</span>
             </div>
-            <p class="dl-note">
-              Windows 10 / 11 (64-bit) · 코드 서명이 없는 빌드이므로 SmartScreen 경고가 뜨면
-              <strong>추가 정보 → 실행</strong>을 선택하세요.
+
+            <div class="ws-toolbar">
+              <div class="ws-tb-group">
+                <span class="ws-chip active">물리</span>
+                <span class="ws-chip">논리</span>
+                <span class="ws-chip">개념</span>
+                <span class="ws-chip">Crow&apos;s Foot</span>
+              </div>
+              <div class="ws-tb-group">
+                <span class="ws-chip">SQL DDL</span>
+                <span class="ws-chip">라이브 DB</span>
+                <span class="ws-chip">AI / MCP</span>
+                <span class="ws-chip update">● 업데이트 v0.1.2</span>
+              </div>
+            </div>
+
+            <div class="ws-body">
+              <aside class="ws-sidebar">
+                <div class="ws-side-title">다이어그램</div>
+                <div class="ws-tree-item selected"><span>Main ERD</span><span class="ws-tree-badge">4</span></div>
+                <div class="ws-side-title">테이블</div>
+                <div class="ws-tree-item"><span>users</span><span class="ws-tree-badge">5</span></div>
+                <div class="ws-tree-item selected"><span>orders</span><span class="ws-tree-badge">6</span></div>
+                <div class="ws-tree-item"><span>payments</span><span class="ws-tree-badge">4</span></div>
+                <div class="ws-tree-item"><span>order_items</span><span class="ws-tree-badge">4</span></div>
+                <div class="ws-side-title">뷰 · 관계</div>
+                <div class="ws-tree-item"><span>v_daily_sales</span><span class="ws-tree-badge">VIEW</span></div>
+                <div class="ws-tree-item"><span>fk_orders_user</span><span class="ws-tree-badge">1:N</span></div>
+              </aside>
+
+              <div class="ws-canvas">
+                <svg class="ws-erd-svg" viewBox="0 0 600 320" preserveAspectRatio="none" aria-hidden="true">
+                  <path d="M 250 75 C 290 75, 290 75, 325 75" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+                  <circle cx="255" cy="75" r="3" fill="#38bdf8" />
+                  <path d="M 325 75 L 316 69 M 325 75 L 316 81" stroke="#38bdf8" stroke-width="1.6" />
+                  <path d="M 455 155 C 455 190, 260 175, 260 205" fill="none" stroke="#a78bfa" stroke-width="1.6" stroke-dasharray="4 3" />
+                </svg>
+
+                <div class="ws-erd-grid">
+                  <div class="erd-card">
+                    <div class="erd-card-head blue">
+                      <span>users</span>
+                      <small>회원</small>
+                    </div>
+                    <div class="erd-row">
+                      <span><span class="erd-key pk">PK</span>user_id</span>
+                      <span class="erd-type">BIGSERIAL</span>
+                    </div>
+                    <div class="erd-row">
+                      <span>email</span>
+                      <span class="erd-type">VARCHAR(180)</span>
+                    </div>
+                    <div class="erd-row">
+                      <span>status</span>
+                      <span class="erd-type">VARCHAR(20)</span>
+                    </div>
+                    <div class="erd-row">
+                      <span>created_at</span>
+                      <span class="erd-type">TIMESTAMPTZ</span>
+                    </div>
+                  </div>
+
+                  <div class="erd-card selected">
+                    <div class="erd-card-head cyan">
+                      <span>orders</span>
+                      <small>주문</small>
+                    </div>
+                    <div class="erd-row">
+                      <span><span class="erd-key pk">PK</span>order_id</span>
+                      <span class="erd-type">BIGSERIAL</span>
+                    </div>
+                    <div class="erd-row">
+                      <span><span class="erd-key fk">FK</span>user_id</span>
+                      <span class="erd-type">BIGINT</span>
+                    </div>
+                    <div class="erd-row">
+                      <span>total_amount</span>
+                      <span class="erd-type">NUMERIC(12,2)</span>
+                    </div>
+                    <div class="erd-row">
+                      <span>ordered_at</span>
+                      <span class="erd-type">TIMESTAMPTZ</span>
+                    </div>
+                  </div>
+
+                  <div class="erd-card" style="grid-column: span 2; max-width: 280px;">
+                    <div class="erd-card-head violet">
+                      <span>payments</span>
+                      <small>결제</small>
+                    </div>
+                    <div class="erd-row">
+                      <span><span class="erd-key pk">PK</span>payment_id</span>
+                      <span class="erd-type">BIGSERIAL</span>
+                    </div>
+                    <div class="erd-row">
+                      <span><span class="erd-key fk">FK</span>order_id</span>
+                      <span class="erd-type">BIGINT</span>
+                    </div>
+                    <div class="erd-row">
+                      <span>paid_amount</span>
+                      <span class="erd-type">NUMERIC(12,2)</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="ws-inspector">
+                <div class="ws-insp-head">
+                  <span>orders · DDL</span>
+                  <span class="ws-insp-tag">PostgreSQL 19</span>
+                </div>
+                <div class="ws-sql-block">
+                  <span class="sql-kw">CREATE TABLE</span> <span class="sql-id">orders</span> (<br />
+                  &nbsp;&nbsp;order_id <span class="sql-ty">BIGSERIAL</span> <span class="sql-kw">PRIMARY KEY</span>,<br />
+                  &nbsp;&nbsp;user_id <span class="sql-ty">BIGINT</span> <span class="sql-kw">NOT NULL</span>,<br />
+                  &nbsp;&nbsp;total_amount <span class="sql-ty">NUMERIC(12,2)</span>,<br />
+                  &nbsp;&nbsp;<span class="sql-kw">FOREIGN KEY</span> (user_id)<br />
+                  &nbsp;&nbsp;&nbsp;&nbsp;<span class="sql-kw">REFERENCES</span> users(user_id)<br />
+                  );<br />
+                  <span class="sql-cm">-- Hot Reload 연동됨 (.ndm.json)</span>
+                </div>
+              </aside>
+            </div>
+          </div>
+          <p class="showcase-caption">실제 DEA 데스크톱 인터페이스를 바탕으로 구성한 개념 미리보기입니다.</p>
+        </div>
+      </section>
+
+      <!-- Key Features Bento Grid -->
+      <section id="features" class="section">
+        <div class="container">
+          <div class="section-header-split">
+            <h2>데이터 모델링에 필요한<br />핵심 기능을 한곳에</h2>
+            <p>
+              ERD 설계부터 DDL 비교, 라이브 DB 연동, AI 에이전트 협업과 원클릭 업데이트까지
+              불필요한 복잡함 없이 담았습니다.
             </p>
           </div>
 
-          <div class="dl-group" data-os-panel="mac" hidden>
-            <div class="dl-buttons">
-              <a id="btn-mac-arm64" class="dl-btn primary" href="https://github.com/cruel-32/dea/releases/latest">
-                <span>Apple Silicon 다운로드</span>
-                <small id="meta-mac-arm64">M1 / M2 / M3 / M4 (.dmg · arm64)</small>
-              </a>
-              <a id="btn-mac-x64" class="dl-btn" href="https://github.com/cruel-32/dea/releases/latest">
-                <span>Intel Mac 다운로드</span>
-                <small id="meta-mac-x64">Intel CPU (.dmg · x64)</small>
-              </a>
-            </div>
-            <p class="dl-note">
-              macOS 11 Big Sur 이상 · 공증(notarization)되지 않은 빌드이므로 최초 실행 시
-              <strong>Finder에서 우클릭 → 열기</strong>를 선택하거나, 차단될 경우 터미널에서
-              <code>xattr -dr com.apple.quarantine /Applications/DEA.app</code> 을 실행하세요.
-            </p>
-          </div>
+          <div class="feature-grid">
+            <article class="feature-card feature-wide">
+              <span class="feature-glyph">⬡</span>
+              <h3>물리 · 논리 · 개념 ERD 캔버스</h3>
+              <p>
+                Crow&apos;s Foot / IDEF1X / UML 표기법, 곡선·직각선 라우팅, 자가 참조 관계,
+                SQL 뷰, 레이어, 메모, 미니맵, 다중 다이어그램 탭과 인라인 컬럼 편집을 지원합니다.
+              </p>
+              <div class="micro-demo">
+                <div class="micro-row">
+                  <span>✓ users (1:N) orders · Crow&apos;s Foot</span>
+                  <span class="status-ok">인라인 편집 · 자동 정렬</span>
+                </div>
+                <div class="micro-row">
+                  <span>⇄ PNG (2x) · SVG · A4 PDF 데이터 사전</span>
+                  <span class="status-muted">원클릭 내보내기</span>
+                </div>
+              </div>
+            </article>
 
-          <div class="dl-meta">
-            <span id="release-date">최신 릴리스 정보 확인 중...</span>
+            <article class="feature-card">
+              <span class="feature-glyph">⇄</span>
+              <h3>SQL 정공학 · 역공학 &amp; 비교</h3>
+              <p>
+                기존 DDL을 파싱해 ERD를 자동 생성하고, 기준 스키마와 비교해
+                ALTER TABLE 마이그레이션 스크립트를 즉시 만들어냅니다.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-glyph">⌘</span>
+              <h3>라이브 DB 직접 연결</h3>
+              <p>
+                SQLite, MySQL/MariaDB, PostgreSQL에 직접 접속해 테이블·외래 키를
+                역공학으로 가져오거나 설계한 DDL을 바로 동기화합니다.
+              </p>
+            </article>
+
+            <article class="feature-card">
+              <span class="feature-glyph">↑</span>
+              <h3>설치 · 포터블 구분 자동 업데이트</h3>
+              <p>
+                GitHub 최신 릴리스를 자동 감지합니다. 설치 버전은 설치 프로그램을 실행하고,
+                포터블 버전은 실행 파일을 자동 교체 후 재시작합니다.
+              </p>
+            </article>
+
+            <article class="feature-card feature-wide">
+              <span class="feature-glyph">✦</span>
+              <h3>AI 에이전트 네이티브 연동 &amp; 12개 DBMS</h3>
+              <p>
+                Claude Code / Codex 전용 스킬(`dea-cli.mjs`)과 14종 MCP 서버를 기본 내장했습니다.
+                외부 AI가 `.ndm.json`을 수정하면 열려 있는 캔버스에 실시간(Hot Reload)으로 반영됩니다.
+              </p>
+              <div class="pill-row">
+                <span class="pill-tag accent">Claude Code Skill</span>
+                <span class="pill-tag accent">Codex CLI</span>
+                <span class="pill-tag accent">MCP Server (14종)</span>
+                <span class="pill-tag">PostgreSQL 19</span>
+                <span class="pill-tag">MySQL 9.7</span>
+                <span class="pill-tag">MariaDB 12.2</span>
+                <span class="pill-tag">Oracle 26ai</span>
+                <span class="pill-tag">SQL Server 2025</span>
+                <span class="pill-tag">SQLite 3.51</span>
+                <span class="pill-tag">MongoDB 8.2</span>
+                <span class="pill-tag">Snowflake</span>
+                <span class="pill-tag">ClickHouse</span>
+                <span class="pill-tag">CockroachDB</span>
+                <span class="pill-tag">OceanBase</span>
+                <span class="pill-tag">Redis 8.2</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Installation Guide & Release Notes -->
+      <section id="installation" class="section">
+        <div class="container">
+          <div class="details-grid">
+            <div class="details-left">
+              <h2>설치 및 업데이트 안내</h2>
+              <p class="lead">
+                상단에서 선택한 운영체제에 맞춘 설치·보안 해제 및 앱 내 업데이트 안내입니다.
+              </p>
+
+              <ul class="guide-list" data-guide-panel="windows">
+                <li>
+                  <strong>설치 버전(NSIS) vs 포터블 버전</strong>
+                  설치 버전은 시작 메뉴 등록 및 표준 업데이트를 지원하며, 포터블 버전은 단일 실행 파일로 어디서나 바로 실행할 수 있습니다.
+                </li>
+                <li>
+                  <strong>앱 내 원클릭 업데이트</strong>
+                  GitHub에 새 버전이 등록되면 상단 메뉴바에 알림 버튼이 표시됩니다. 설치 버전과 포터블 버전을 자동 구분해 알맞은 패키지로 업데이트합니다.
+                </li>
+                <li>
+                  <strong>Windows SmartScreen 경고 해제</strong>
+                  코드 서명이 없는 오픈소스 빌드이므로 최초 실행 시 경고가 표시되면 <strong>추가 정보 → 실행</strong>을 선택하세요.
+                </li>
+              </ul>
+
+              <ul class="guide-list" data-guide-panel="mac" hidden>
+                <li>
+                  <strong>Apple Silicon &amp; Intel 지원</strong>
+                  M1~M4 맥은 <code>arm64</code>, Intel 맥은 <code>x64</code> DMG 이미지를 받아 <code>DEA.app</code>을 Applications 폴더로 드래그하세요.
+                </li>
+                <li>
+                  <strong>앱 내 새 버전 확인 및 DMG 업데이트</strong>
+                  GitHub에 새 릴리스가 올라오면 상단 업데이트 버튼에서 현재 Mac 아키텍처에 맞는 DMG를 바로 내려받아 열 수 있습니다.
+                </li>
+                <li>
+                  <strong>macOS Gatekeeper 차단 해제</strong>
+                  공증(notarization)되지 않은 빌드이므로 최초 실행 시 <strong>Finder 우클릭 → 열기</strong>를 선택하거나 터미널에서 아래 명령을 실행하세요.
+                  <code>xattr -dr com.apple.quarantine /Applications/DEA.app</code>
+                </li>
+              </ul>
+            </div>
+
+            <aside class="release-card">
+              <div class="release-card-head">
+                <span id="rn-date">최신 릴리스 노트</span>
+                <a href="https://github.com/cruel-32/dea/releases" target="_blank" rel="noreferrer">전체 보기 ↗</a>
+              </div>
+              <h3 id="rn-version">v0.1.1</h3>
+              <div id="rn-body" class="release-notes-body">
+                최신 릴리스 노트를 GitHub에서 불러오는 중입니다...
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- Closing CTA -->
+      <section class="closing">
+        <div class="container closing-inner">
+          <div class="closing-left">
+            <img src="./icon.png" alt="DEA Icon" />
             <div>
-              <a id="link-releases" href="https://github.com/cruel-32/dea/releases" target="_blank" rel="noreferrer">모든 릴리스 보기</a>
-              ·
-              <a href="https://github.com/cruel-32/dea" target="_blank" rel="noreferrer">소스 코드 (GitHub)</a>
+              <h2>지금 바로 데이터 모델링을 시작하세요</h2>
+              <p>완전 무료 MIT 오픈소스 · 설치 버전과 포터블 버전 모두 지원</p>
             </div>
           </div>
+          <a class="btn-secondary" href="#download">다운로드로 이동 ↑</a>
         </div>
-      </div>
-    </section>
-
-    <section id="features" class="section">
-      <div class="container">
-        <h2 class="section-title">데이터 모델링과 AI 에이전트 협업의 완성</h2>
-        <p class="section-sub">데스크톱 네이티브 작업 흐름과 Claude Code / Codex 자동화를 동시에 제공합니다.</p>
-        <div class="grid-3">
-          <div class="card">
-            <h3>물리 · 논리 · 개념 ERD 캔버스</h3>
-            <p>Crow&apos;s Foot / IDEF1X / UML 표기법, 곡선·직각선 라우팅, SQL 뷰, 레이어, 메모, 미니맵, 다중 탭, 자동 정렬을 지원합니다.</p>
-          </div>
-          <div class="card">
-            <h3>SQL 정공학 · 역공학 · 스키마 비교</h3>
-            <p>SQL DDL을 파싱해 ERD를 자동 생성하고, 기준 스키마와 비교해 ALTER TABLE 마이그레이션 스크립트를 즉시 생성합니다.</p>
-          </div>
-          <div class="card">
-            <h3>라이브 DB 직접 연결</h3>
-            <p>SQLite, MySQL/MariaDB, PostgreSQL에 직접 접속해 테이블·외래 키를 역공학으로 가져오거나 DDL을 동기화합니다.</p>
-          </div>
-          <div class="card">
-            <h3>Claude Code / Codex 전용 스킬</h3>
-            <p>20개 전용 조작 명령을 포함한 `dea-cli.mjs`와 스킬 패키지를 앱 내 원클릭으로 설치할 수 있습니다.</p>
-          </div>
-          <div class="card">
-            <h3>내장 MCP 서버 + 실시간 반영</h3>
-            <p>14종 구조화된 MCP 툴을 제공하며, 외부 AI가 `.ndm.json`을 수정하면 DEA 캔버스에 실시간으로 반영됩니다.</p>
-          </div>
-          <div class="card">
-            <h3>PNG · SVG · PDF 데이터 사전</h3>
-            <p>고해상도 2x PNG, 벡터 SVG, 그리고 테이블·컬럼 명세가 포함된 A4 PDF 데이터 사전 리포트를 출력합니다.</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="dialects" class="section">
-      <div class="container">
-        <h2 class="section-title">12개 DBMS · 최신 LTS 및 메이저 버전 지원</h2>
-        <p class="section-sub">엔터프라이즈 RDBMS부터 NoSQL·클라우드 OLAP까지 폭넓게 모델링하세요.</p>
-        <div class="tag-row">
-          <div class="db-tag">MySQL <span>9.7 LTS ~ 8.0</span></div>
-          <div class="db-tag">PostgreSQL <span>19 ~ 14</span></div>
-          <div class="db-tag">MariaDB <span>12.2 LTS ~ 10.6</span></div>
-          <div class="db-tag">Oracle <span>26ai ~ 12c</span></div>
-          <div class="db-tag">SQL Server <span>2025 ~ 2016 / Azure</span></div>
-          <div class="db-tag">SQLite <span>3.51 ~ 3.46</span></div>
-          <div class="db-tag">MongoDB <span>8.2 ~ 5.0</span></div>
-          <div class="db-tag">OceanBase <span>4.4 ~ 4.2</span></div>
-          <div class="db-tag">Snowflake <span>Cloud 2026</span></div>
-          <div class="db-tag">ClickHouse <span>26.8 LTS ~ 24.8</span></div>
-          <div class="db-tag">CockroachDB <span>26.1 ~ 24.1</span></div>
-          <div class="db-tag">Redis <span>8.2 ~ 7.0</span></div>
-        </div>
-      </div>
-    </section>
+      </section>
+    </main>
 
     <footer>
-      <div class="container">
-        DEA (Data Engineer Anything) · Released under the <strong>MIT Open Source License</strong>
+      <div class="container footer-inner">
+        <span><strong>DEA</strong> — Data Engineer Anything</span>
+        <span>Open Source Desktop Data Modeling Studio</span>
+        <a href="https://github.com/cruel-32/dea/blob/main/LICENSE" target="_blank" rel="noreferrer">MIT License</a>
       </div>
     </footer>
 
@@ -337,13 +1358,15 @@
         const RELEASES_LATEST = `https://github.com/${OWNER}/${REPO}/releases/latest`;
 
         const statusEl = document.getElementById('release-status');
-        const dateEl = document.getElementById('release-date');
+        const rnVersionEl = document.getElementById('rn-version');
+        const rnDateEl = document.getElementById('rn-date');
+        const rnBodyEl = document.getElementById('rn-body');
         const tabs = Array.from(document.querySelectorAll('.os-tab'));
-        const panels = Array.from(document.querySelectorAll('[data-os-panel]'));
+        const dlPanels = Array.from(document.querySelectorAll('[data-os-panel]'));
+        const guidePanels = Array.from(document.querySelectorAll('[data-guide-panel]'));
 
         const fmtMB = (bytes) => `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
-        /* ---- 접속 OS 감지 ---- */
         function detectOS() {
           const uaPlatform = (navigator.userAgentData && navigator.userAgentData.platform) || '';
           const ua = navigator.userAgent || '';
@@ -351,11 +1374,9 @@
           if (/macOS/i.test(uaPlatform) || /Mac/i.test(platform) || /Mac OS X|Macintosh/i.test(ua)) {
             return 'mac';
           }
-          if (/Windows/i.test(uaPlatform) || /Win/i.test(platform) || /Windows/i.test(ua)) return 'windows';
           return 'windows';
         }
 
-        /* ---- Apple Silicon 추정 (WebGL 렌더러 기반, 실패 시 arm64 기본) ---- */
         function looksLikeAppleSilicon() {
           try {
             const canvas = document.createElement('canvas');
@@ -373,14 +1394,16 @@
 
         function selectOS(os) {
           tabs.forEach((tab) => tab.setAttribute('aria-selected', String(tab.dataset.os === os)));
-          panels.forEach((panel) => {
+          dlPanels.forEach((panel) => {
             panel.hidden = panel.dataset.osPanel !== os;
+          });
+          guidePanels.forEach((panel) => {
+            panel.hidden = panel.dataset.guidePanel !== os;
           });
         }
 
         tabs.forEach((tab) => tab.addEventListener('click', () => selectOS(tab.dataset.os)));
 
-        /* ?os=windows / ?os=mac 로 수동 지정 가능, 없으면 접속 OS 자동 감지 */
         const forcedOS = new URLSearchParams(location.search).get('os');
         const currentOS = forcedOS === 'windows' || forcedOS === 'mac' ? forcedOS : detectOS();
         selectOS(currentOS);
@@ -388,7 +1411,6 @@
         const flag = document.querySelector(`[data-os-flag="${currentOS}"]`);
         if (flag) flag.hidden = false;
 
-        /* 맥 접속 시 CPU 추정에 따라 기본 추천 버튼을 조정 */
         if (currentOS === 'mac' && !looksLikeAppleSilicon()) {
           const arm = document.getElementById('btn-mac-arm64');
           const intel = document.getElementById('btn-mac-x64');
@@ -399,7 +1421,6 @@
           }
         }
 
-        /* ---- 최신 릴리스 자산 연결 ---- */
         const TARGETS = [
           {
             btn: 'btn-win-setup',
@@ -409,7 +1430,7 @@
           {
             btn: 'btn-win-portable',
             meta: 'meta-win-portable',
-            match: (name) => /\.exe$/i.test(name) && !/setup/i.test(name),
+            match: (name) => /\.exe$/i.test(name) && !/setup/i.test(name) && !/\.blockmap$/i.test(name),
           },
           {
             btn: 'btn-mac-arm64',
@@ -430,16 +1451,20 @@
             });
             if (!res.ok) throw new Error('No release yet');
             const rel = await res.json();
-            const tag = rel.tag_name || 'v0.1.0';
+            const tag = rel.tag_name || 'v0.1.1';
             const assets = Array.isArray(rel.assets) ? rel.assets : [];
 
-            statusEl.textContent = `최신 버전 ${tag} 자동 감지됨`;
-            const osLabel = currentOS === 'mac' ? 'macOS' : 'Windows';
-            if (rel.published_at) {
-              const d = new Date(rel.published_at).toLocaleDateString('ko-KR');
-              dateEl.textContent = `${tag} · 배포일 ${d} · ${osLabel} 감지됨 · MIT License`;
-            } else {
-              dateEl.textContent = `${tag} · ${osLabel} 감지됨 · MIT License`;
+            const dateStr = rel.published_at
+              ? new Date(rel.published_at).toLocaleDateString('ko-KR')
+              : '';
+            statusEl.textContent = dateStr ? `최신 버전 ${tag} · ${dateStr}` : `최신 버전 ${tag}`;
+
+            if (rnVersionEl) rnVersionEl.textContent = rel.name || tag;
+            if (rnDateEl) rnDateEl.textContent = dateStr ? `릴리스 노트 · ${dateStr}` : '릴리스 노트';
+            if (rnBodyEl) {
+              rnBodyEl.textContent =
+                (rel.body && rel.body.trim()) ||
+                'Windows 설치/포터블 및 macOS (Apple Silicon / Intel) 최신 빌드입니다.';
             }
 
             TARGETS.forEach(({ btn, meta, match }) => {
@@ -456,8 +1481,11 @@
               }
             });
           } catch {
-            statusEl.textContent = 'v0.1.0 · Open Source Release';
-            dateEl.textContent = `${currentOS === 'mac' ? 'macOS' : 'Windows'} · MIT Open Source`;
+            statusEl.textContent = 'v0.1.1 · Open Source Release';
+            if (rnBodyEl) {
+              rnBodyEl.textContent =
+                '• macOS (Apple Silicon / Intel) 및 Windows (설치/포터블) 데스크톱 빌드 지원\n• 12개 DBMS 최신 버전 DDL 정공학/역공학 및 스키마 비교\n• Claude Code / Codex 전용 스킬 및 14종 MCP 서버 기본 내장';
+            }
           }
         })();
       })();

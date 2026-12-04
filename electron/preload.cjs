@@ -17,4 +17,13 @@ contextBridge.exposeInMainWorld('deaDesktop', {
     ipcRenderer.on('dea:file-changed', handler);
     return () => ipcRenderer.removeListener('dea:file-changed', handler);
   },
+  getAppInfo: () => ipcRenderer.invoke('dea:get-app-info'),
+  checkUpdate: () => ipcRenderer.invoke('dea:check-update'),
+  downloadAndApplyUpdate: (opts) => ipcRenderer.invoke('dea:download-and-apply-update', opts),
+  openExternal: (url) => ipcRenderer.invoke('dea:open-external', url),
+  onUpdateProgress: (cb) => {
+    const handler = (_event, payload) => cb(payload);
+    ipcRenderer.on('dea:update-progress', handler);
+    return () => ipcRenderer.removeListener('dea:update-progress', handler);
+  },
 });

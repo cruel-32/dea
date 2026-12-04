@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { classifyReleaseAssets, compareSemver } from '../utils/updater';
 import { createEcommerceModel, SAMPLE_IMPORT_SQL } from '../data/samples';
 import { generateDDL } from '../utils/sqlGenerator';
 import { parseSqlDDL } from '../utils/sqlParser';
@@ -123,5 +124,25 @@ SELECT e.full_name, d.dept_name FROM employees e JOIN departments d ON e.dept_id
     const html = buildPrintableReportHtml(model, diagram);
     expect(html).toContain('Data Dictionary');
     expect(html).toContain('E-Commerce Core Schema');
+  });
+
+  it('compares release semver tags and separates installer vs portable assets', () => {
+    expect(compareSemver('v0.1.2', '0.1.1')).toBe(1);
+    expect(compareSemver('win-v0.2.0', 'v0.1.9')).toBe(1);
+    expect(compareSemver('v0.1.1', '0.1.1')).toBe(0);
+    expect(compareSemver('v0.1.0', '0.1.1')).toBe(-1);
+
+    const targets = classifyReleaseAssets([
+      { name: 'DEA Setup 0.1.2.exe', size: 82_000_000, browser_download_url: 'https://example.com/setup.exe' },
+      { name: 'DEA 0.1.2.exe', size: 78_000_000, browser_download_url: 'https://example.com/portable.exe' },
+      { name: 'DEA Setup 0.1.2.exe.blockmap', size: 120_000, browser_download_url: 'https://example.com/setup.blockmap' },
+      { name: 'DEA-0.1.2-mac-arm64.dmg', size: 95_000_000, browser_download_url: 'https://example.com/mac-arm64.dmg' },
+      { name: 'DEA-0.1.2-mac-x64.dmg', size: 98_000_000, browser_download_url: 'https://example.com/mac-x64.dmg' },
+    ]);
+
+    expect(targets.winSetup?.name).toBe('DEA Setup 0.1.2.exe');
+    expect(targets.winPortable?.name).toBe('DEA 0.1.2.exe');
+    expect(targets.macArm64?.name).toBe('DEA-0.1.2-mac-arm64.dmg');
+    expect(targets.macX64?.name).toBe('DEA-0.1.2-mac-x64.dmg');
   });
 });

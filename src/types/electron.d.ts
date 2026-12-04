@@ -27,6 +27,59 @@ export interface DbIntrospectResult {
   foreignKeys?: IntrospectedFk[];
 }
 
+export type InstallMode = 'installer' | 'portable' | 'mac-dmg' | 'dev' | 'web' | 'unknown';
+
+export interface ReleaseAssetInfo {
+  name: string;
+  size: number;
+  downloadUrl: string;
+}
+
+export interface ReleaseTargets {
+  winSetup: ReleaseAssetInfo | null;
+  winPortable: ReleaseAssetInfo | null;
+  macArm64: ReleaseAssetInfo | null;
+  macX64: ReleaseAssetInfo | null;
+}
+
+export interface AppRuntimeInfo {
+  version: string;
+  platform: string;
+  arch: string;
+  isPackaged: boolean;
+  installMode: InstallMode;
+  portableExePath: string | null;
+  repoOwner: string;
+  repoName: string;
+}
+
+export interface UpdateCheckResult {
+  ok: boolean;
+  currentVersion: string;
+  latestVersion?: string;
+  latestTag?: string;
+  releaseName?: string;
+  releaseNotes?: string;
+  publishedAt?: string;
+  releaseUrl?: string;
+  hasUpdate?: boolean;
+  installMode: InstallMode;
+  platform: string;
+  arch: string;
+  portableExePath: string | null;
+  matchedAsset?: ReleaseAssetInfo | null;
+  allTargets?: ReleaseTargets;
+  error?: string;
+}
+
+export interface UpdateProgressPayload {
+  status: 'downloading' | 'applying' | 'done' | 'error';
+  percent: number;
+  transferred: number;
+  total: number;
+  message: string;
+}
+
 export interface DeaDesktopAPI {
   isElectron: boolean;
   platform: string;
@@ -49,6 +102,15 @@ export interface DeaDesktopAPI {
   getMcpServerPath: () => Promise<{ ok: boolean; path?: string }>;
   watchModelFile: (filePath: string) => Promise<{ ok: boolean }>;
   onModelFileChanged: (cb: (payload: { filePath: string; content: string }) => void) => () => void;
+  getAppInfo: () => Promise<AppRuntimeInfo>;
+  checkUpdate: () => Promise<UpdateCheckResult>;
+  downloadAndApplyUpdate: (opts: {
+    downloadUrl: string;
+    fileName: string;
+    mode?: InstallMode | 'download-only';
+  }) => Promise<{ ok: boolean; action?: string; filePath?: string; error?: string }>;
+  openExternal: (url: string) => Promise<{ ok: boolean; error?: string }>;
+  onUpdateProgress: (cb: (payload: UpdateProgressPayload) => void) => () => void;
 }
 
 declare global {

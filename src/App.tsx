@@ -35,6 +35,9 @@ import { SchemaCompareModal } from './components/SchemaCompareModal';
 import { DbConnectModal } from './components/DbConnectModal';
 import { AiConnectModal } from './components/AiConnectModal';
 import { McpConnectModal } from './components/McpConnectModal';
+import { UpdateModal } from './components/UpdateModal';
+import { UpdateCheckResult } from './types/electron';
+import { checkForUpdates } from './utils/updater';
 
 const STORAGE_KEY = 'dea-modeler-state-v1';
 const RECENT_KEY = 'dea-modeler-recent-v1';
@@ -169,8 +172,32 @@ export default function App() {
   const [showAiSkill, setShowAiSkill] = useState(false);
   const [showMcpConnect, setShowMcpConnect] = useState(false);
   const [showShortcuts, setShowShortcuts] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const globalFileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleCheckUpdate = useCallback(async (silent = false) => {
+    setCheckingUpdate(true);
+    try {
+      const res = await checkForUpdates();
+      setUpdateInfo(res);
+      if (!silent) {
+        if (res.ok && res.hasUpdate && res.latestTag) {
+          setToast(`새 버전 ${res.latestTag} 업데이트가 있습니다.`);
+        } else if (res.ok) {
+          setToast(`현재 최신 버전(v${res.currentVersion})을 사용 중입니다.`);
+        }
+      }
+    } finally {
+      setCheckingUpdate(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void handleCheckUpdate(true);
+  }, [handleCheckUpdate]);
 
   const activeDiagram =
     model.diagrams.find((d) => d.id === model.activeDiagramId) ?? model.diagrams[0];
@@ -866,6 +893,14 @@ export default function App() {
           setSelection(null);
         }}
         onOpenShortcuts={() => setShowShortcuts(true)}
+        updateInfo={updateInfo}
+        checkingUpdate={checkingUpdate}
+        onOpenUpdate={() => {
+          setShowUpdateModal(true);
+          if (!updateInfo && !checkingUpdate) {
+            void handleCheckUpdate(true);
+          }
+        }}
       />
 
       {screen === 'welcome' ? (
@@ -1176,6 +1211,14 @@ export default function App() {
       )}
       {showAiSkill && <AiConnectModal onClose={() => setShowAiSkill(false)} />}
       {showMcpConnect && <McpConnectModal onClose={() => setShowMcpConnect(false)} />}
+      {showUpdateModal && (
+        <UpdateModal
+          updateInfo={updateInfo}
+          checking={checkingUpdate}
+          onCheckNow={() => handleCheckUpdate(false)}
+          onClose={() => setShowUpdateModal(false)}
+        />
+      )}
 
       {showShortcuts && (
         <div className="modal-backdrop" onClick={() => setShowShortcuts(false)}>

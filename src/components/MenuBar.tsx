@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Database } from 'lucide-react';
+import { ArrowUpCircle, Check, Database, RefreshCw } from 'lucide-react';
 import { DataModel, ModelType, NotationType, RoutingMode } from '../types/model';
+import { UpdateCheckResult } from '../types/electron';
+import { APP_VERSION } from '../utils/updater';
 
 export interface MenuBarProps {
   isWelcome: boolean;
@@ -49,6 +51,9 @@ export interface MenuBarProps {
   onLoadEcommerceSample: () => void;
   onSwitchDiagram: (id: string) => void;
   onOpenShortcuts: () => void;
+  updateInfo: UpdateCheckResult | null;
+  checkingUpdate: boolean;
+  onOpenUpdate: () => void;
 }
 
 type MenuItem =
@@ -338,6 +343,8 @@ export const MenuBar: React.FC<MenuBarProps> = (props) => {
       label: '도움말',
       items: [
         { type: 'action', label: '키보드 단축키 안내', onClick: props.onOpenShortcuts },
+        { type: 'separator' },
+        { type: 'action', label: '업데이트 확인...', onClick: props.onOpenUpdate },
       ],
     },
   ];
@@ -397,6 +404,31 @@ export const MenuBar: React.FC<MenuBarProps> = (props) => {
       </div>
 
       <div className="menubar-right">
+        <button
+          className={
+            props.updateInfo?.ok && props.updateInfo.hasUpdate
+              ? 'menubar-update-btn has-update'
+              : 'menubar-update-btn'
+          }
+          onClick={props.onOpenUpdate}
+          title={
+            props.updateInfo?.ok && props.updateInfo.hasUpdate
+              ? `새 버전 ${props.updateInfo.latestTag} 업데이트 가능`
+              : 'GitHub 최신 버전 확인 및 업데이트'
+          }
+        >
+          {props.checkingUpdate ? (
+            <RefreshCw size={12} className="spin" />
+          ) : (
+            <ArrowUpCircle size={13} />
+          )}
+          <span>
+            {props.updateInfo?.ok && props.updateInfo.hasUpdate
+              ? `업데이트 ${props.updateInfo.latestTag}`
+              : `v${props.updateInfo?.currentVersion || APP_VERSION}`}
+          </span>
+          {props.updateInfo?.ok && props.updateInfo.hasUpdate && <span className="update-dot" />}
+        </button>
         <span className="menubar-status-pill">
           {props.isWelcome ? '시작 화면' : props.model.name}
         </span>
