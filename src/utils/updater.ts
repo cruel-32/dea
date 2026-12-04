@@ -111,6 +111,7 @@ export async function checkForUpdates(): Promise<UpdateCheckResult> {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, {
       headers: { Accept: 'application/vnd.github+json' },
+      cache: 'no-store',
     });
     if (!res.ok) {
       throw new Error(`GitHub API 오류 (HTTP ${res.status})`);

@@ -2,6 +2,12 @@
 
 All notable changes to **DEA (Data Engineer Anything)** will be documented in this file.
 
+## [0.1.4] - 2026-12-04
+
+### Fixed
+- **업데이트 확인 캐시 버그 수정**: 상단 버전 버튼이나 `도움말 → 업데이트 확인...`을 누를 때마다 기존 캐시 대신 GitHub 최신 릴리스를 항상 새로 조회하도록 수정 (`Cache-Control: no-cache` / `cache: 'no-store'` 적용)
+- **업데이트 진행률 및 포터블 자동 교체 안정화**: 대용량 다운로드 진행률 IPC 스로틀링, 포터블 실행 파일 교체 재시도 루프(최대 8초), 업데이트 알림 토스트 자동 닫힘 적용
+
 ## [0.1.3] - 2026-12-04
 
 ### Added

@@ -178,6 +178,11 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const globalFileInputRef = useRef<HTMLInputElement>(null);
 
+  const notify = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
+  }, []);
+
   const handleCheckUpdate = useCallback(async (silent = false) => {
     setCheckingUpdate(true);
     try {
@@ -185,15 +190,17 @@ export default function App() {
       setUpdateInfo(res);
       if (!silent) {
         if (res.ok && res.hasUpdate && res.latestTag) {
-          setToast(`새 버전 ${res.latestTag} 업데이트가 있습니다.`);
+          notify(`새 버전 ${res.latestTag} 업데이트가 있습니다.`);
         } else if (res.ok) {
-          setToast(`현재 최신 버전(v${res.currentVersion})을 사용 중입니다.`);
+          notify(`현재 최신 버전(v${res.currentVersion})을 사용 중입니다.`);
+        } else if (res.error) {
+          notify(`업데이트 확인 실패: ${res.error}`);
         }
       }
     } finally {
       setCheckingUpdate(false);
     }
-  }, []);
+  }, [notify]);
 
   useEffect(() => {
     void handleCheckUpdate(true);
@@ -202,11 +209,6 @@ export default function App() {
   const activeDiagram =
     model.diagrams.find((d) => d.id === model.activeDiagramId) ?? model.diagrams[0];
   const routingMode = model.routingMode ?? 'bezier';
-
-  const notify = useCallback((msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 2600);
-  }, []);
 
   const upsertRecent = useCallback((target: DataModel) => {
     setRecentModels((prev) => {
@@ -898,7 +900,7 @@ export default function App() {
         checkingUpdate={checkingUpdate}
         onOpenUpdate={() => {
           setShowUpdateModal(true);
-          if (!updateInfo && !checkingUpdate) {
+          if (!checkingUpdate) {
             void handleCheckUpdate(true);
           }
         }}

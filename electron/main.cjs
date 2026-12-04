@@ -543,6 +543,7 @@ function fetchJson(url) {
         headers: {
           'User-Agent': `DEA-Modeler/${app.getVersion()}`,
           Accept: 'application/vnd.github+json',
+          'Cache-Control': 'no-cache',
         },
       },
       (res) => {
@@ -743,14 +744,21 @@ ipcMain.handle('dea:download-and-apply-update', async (_event, { downloadUrl, fi
       message: `${safeName} 다운로드 중...`,
     });
 
+    let lastEmitTime = 0;
+    let lastEmitPercent = -1;
     await downloadFileWithProgress(downloadUrl, destPath, ({ transferred, total, percent }) => {
-      sendUpdateProgress({
-        status: 'downloading',
-        percent,
-        transferred,
-        total,
-        message: `${safeName} 다운로드 중 (${percent}%)`,
-      });
+      const now = Date.now();
+      if (percent !== lastEmitPercent || now - lastEmitTime >= 150) {
+        lastEmitPercent = percent;
+        lastEmitTime = now;
+        sendUpdateProgress({
+          status: 'downloading',
+          percent,
+          transferred,
+          total,
+          message: `${safeName} 다운로드 중 (${percent}%)`,
+        });
+      }
     });
 
     if (applyMode === 'installer' && process.platform === 'win32') {
@@ -780,11 +788,13 @@ ipcMain.handle('dea:download-and-apply-update', async (_event, { downloadUrl, fi
       const script = [
         '@echo off',
         'chcp 65001 >nul',
-        'timeout /t 2 /nobreak >nul',
-        `move /y "${destPath}" "${targetExe}" >nul`,
+        'set RETRIES=0',
+        ':retry',
+        'timeout /t 1 /nobreak >nul',
+        `move /y "${destPath}" "${targetExe}" >nul 2>&1`,
         'if errorlevel 1 (',
-        '  timeout /t 2 /nobreak >nul',
-        `  move /y "${destPath}" "${targetExe}" >nul`,
+        '  set /a RETRIES+=1',
+        '  if %RETRIES% lss 8 goto retry',
         ')',
         `start "" "${targetExe}"`,
         'del "%~f0"',
