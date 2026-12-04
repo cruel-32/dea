@@ -4,12 +4,21 @@
  * Exposes structured database modeling tools for Claude Code, Codex, and MCP clients.
  * License: MIT
  */
+import fs from 'node:fs';
 import readline from 'node:readline';
 import { runCommand } from '../skills/dea-modeler/scripts/dea-cli.mjs';
 
+let pkgVersion = '0.0.0';
+try {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  if (pkg.version) pkgVersion = pkg.version;
+} catch {
+  // Ignore when packaged standalone
+}
+
 const SERVER_INFO = {
   name: 'dea-modeler-mcp',
-  version: '0.1.0',
+  version: pkgVersion,
 };
 
 const TOOLS = [

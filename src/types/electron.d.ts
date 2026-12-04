@@ -115,6 +115,7 @@ export interface DeaDesktopAPI {
 }
 
 declare global {
+  const __APP_VERSION__: string;
   interface Window {
     deaDesktop?: DeaDesktopAPI;
   }

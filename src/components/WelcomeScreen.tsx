@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { DataModel, DbDialect, ModelType, NotationType } from '../types/model';
 import { DIALECTS, getDialectDisplay } from '../data/dialects';
+import { APP_VERSION } from '../utils/updater';
 
 interface WelcomeScreenProps {
   recentModels: DataModel[];
@@ -140,7 +141,7 @@ export const WelcomeScreen: React.FC<WelcomeScreenProps> = ({
 
         <div className="welcome-side-footer">
           <div className="welcome-brand-sub" style={{ textAlign: 'center' }}>
-            DEA v0.1.0 · MIT Open Source
+            DEA v{APP_VERSION} · MIT Open Source
           </div>
         </div>
       </aside>
