@@ -1056,6 +1056,42 @@ export default function App() {
                     false
                   )
                 }
+                onResizeTable={(id, x, width) =>
+                  updateActiveDiagram(
+                    (d) => ({
+                      ...d,
+                      tables: d.tables.map((t) => (t.id === id ? { ...t, x, width } : t)),
+                    }),
+                    false
+                  )
+                }
+                onResizeView={(id, x, width) =>
+                  updateActiveDiagram(
+                    (d) => ({
+                      ...d,
+                      views: (d.views || []).map((v) => (v.id === id ? { ...v, x, width } : v)),
+                    }),
+                    false
+                  )
+                }
+                onResizeNote={(id, x, y, width, height) =>
+                  updateActiveDiagram(
+                    (d) => ({
+                      ...d,
+                      notes: d.notes.map((n) => (n.id === id ? { ...n, x, y, width, height } : n)),
+                    }),
+                    false
+                  )
+                }
+                onResizeLayer={(id, x, y, width, height) =>
+                  updateActiveDiagram(
+                    (d) => ({
+                      ...d,
+                      layers: d.layers.map((l) => (l.id === id ? { ...l, x, y, width, height } : l)),
+                    }),
+                    false
+                  )
+                }
                 onCanvasCreate={handleCanvasCreate}
                 onRelationClickTable={handleRelationClickTable}
                 onQuickAddColumn={handleQuickAddColumn}

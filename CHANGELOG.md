@@ -2,6 +2,16 @@
 
 All notable changes to **DEA (Data Engineer Anything)** will be documented in this file.
 
+## [0.1.3] - 2026-12-04
+
+### Added
+- **캔버스 디자인 오브젝트 드래그 리사이즈**: 레이어·메모(8방향 가장자리/모서리) 및 테이블·SQL 뷰(좌·우 가장자리)에서 직접 드래그해 크기 조절 가능 (그리드 스냅·줌 보정·실시간 크기 배지 포함)
+- **CLI & MCP 서버 자동화 E2E 테스트 스위트**: `npm run test:e2e`로 `dea-cli.mjs` 전체 모델링 라이프사이클, DDL 라운드트립, `dea-mcp-server.mjs` stdio JSON-RPC 2.0 연동 검증
+
+### Fixed
+- **동적 버전 동기화**: 시작 화면 하단과 MCP 서버가 `package.json` 버전을 자동으로 따라가도록 수정
+- **`dea-cli.mjs` 한글/유니코드 경로 실행 버그 수정**: `fileURLToPath(import.meta.url)` 기반으로 메인 실행 판별 개선
+
 ## [0.1.2] - 2026-12-04
 
 ### Added

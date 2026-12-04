@@ -38,6 +38,10 @@ interface CanvasProps {
   onMoveView: (id: string, x: number, y: number) => void;
   onMoveNote: (id: string, x: number, y: number) => void;
   onMoveLayer: (id: string, x: number, y: number) => void;
+  onResizeTable: (id: string, x: number, width: number) => void;
+  onResizeView: (id: string, x: number, width: number) => void;
+  onResizeNote: (id: string, x: number, y: number, width: number, height: number) => void;
+  onResizeLayer: (id: string, x: number, y: number, width: number, height: number) => void;
   onCanvasCreate: (kind: 'table' | 'view' | 'note' | 'layer', x: number, y: number) => void;
   onRelationClickTable: (tableId: string) => void;
   onQuickAddColumn: (tableId: string) => void;
@@ -45,6 +49,17 @@ interface CanvasProps {
 }
 
 const GRID_SIZE = 20;
+
+type ResizeDir = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
+const ALL_RESIZE_DIRS: ResizeDir[] = ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'];
+const HORIZONTAL_RESIZE_DIRS: ResizeDir[] = ['e', 'w'];
+
+const MIN_SIZES = {
+  layer: { w: 140, h: 100 },
+  note: { w: 140, h: 80 },
+  table: { w: 180, h: 0 },
+  view: { w: 180, h: 0 },
+} as const;
 
 const snap = (v: number, enabled: boolean) => (enabled ? Math.round(v / GRID_SIZE) * GRID_SIZE : Math.round(v));
 
@@ -134,6 +149,10 @@ export const Canvas: React.FC<CanvasProps> = ({
   onMoveView,
   onMoveNote,
   onMoveLayer,
+  onResizeTable,
+  onResizeView,
+  onResizeNote,
+  onResizeLayer,
   onCanvasCreate,
   onRelationClickTable,
   onQuickAddColumn,
@@ -152,6 +171,18 @@ export const Canvas: React.FC<CanvasProps> = ({
         origX: number;
         origY: number;
         moved: boolean;
+      }
+    | {
+        kind: 'resize';
+        targetKind: 'table' | 'view' | 'note' | 'layer';
+        id: string;
+        dir: ResizeDir;
+        startX: number;
+        startY: number;
+        origX: number;
+        origY: number;
+        origW: number;
+        origH: number;
       }
     | null
   >(null);
@@ -203,6 +234,42 @@ export const Canvas: React.FC<CanvasProps> = ({
         x: dragState.origPanX + (e.clientX - dragState.startX),
         y: dragState.origPanY + (e.clientY - dragState.startY),
       });
+      return;
+    }
+    if (dragState.kind === 'resize') {
+      const dx = (e.clientX - dragState.startX) / zoom;
+      const dy = (e.clientY - dragState.startY) / zoom;
+      const { targetKind, id, dir, origX, origY, origW, origH } = dragState;
+      const min = MIN_SIZES[targetKind];
+
+      let nx = origX;
+      let ny = origY;
+      let nw = origW;
+      let nh = origH;
+
+      if (dir.includes('e')) {
+        nw = Math.max(min.w, snap(origW + dx, snapToGrid));
+      }
+      if (dir.includes('w')) {
+        const rightEdge = origX + origW;
+        const proposedX = snap(origX + dx, snapToGrid);
+        nx = Math.min(proposedX, rightEdge - min.w);
+        nw = rightEdge - nx;
+      }
+      if (dir.includes('s')) {
+        nh = Math.max(min.h, snap(origH + dy, snapToGrid));
+      }
+      if (dir.includes('n')) {
+        const bottomEdge = origY + origH;
+        const proposedY = snap(origY + dy, snapToGrid);
+        ny = Math.min(proposedY, bottomEdge - min.h);
+        nh = bottomEdge - ny;
+      }
+
+      if (targetKind === 'layer') onResizeLayer(id, nx, ny, nw, nh);
+      else if (targetKind === 'note') onResizeNote(id, nx, ny, nw, nh);
+      else if (targetKind === 'table') onResizeTable(id, nx, nw);
+      else if (targetKind === 'view') onResizeView(id, nx, nw);
       return;
     }
     const rawDx = e.clientX - dragState.startX;
@@ -276,6 +343,56 @@ export const Canvas: React.FC<CanvasProps> = ({
     });
   };
 
+  const startResizeItem = (
+    e: React.MouseEvent,
+    targetKind: 'table' | 'view' | 'note' | 'layer',
+    item: TableEntity | ViewEntity | NoteBox | LayerBox,
+    dir: ResizeDir
+  ) => {
+    e.stopPropagation();
+    e.preventDefault();
+    onSelect({ kind: targetKind, id: item.id });
+    setDragState({
+      kind: 'resize',
+      targetKind,
+      id: item.id,
+      dir,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: item.x,
+      origY: item.y,
+      origW: item.width,
+      origH: 'height' in item ? item.height : 0,
+    });
+  };
+
+  const renderResizeHandles = (
+    targetKind: 'table' | 'view' | 'note' | 'layer',
+    item: TableEntity | ViewEntity | NoteBox | LayerBox,
+    dirs: ResizeDir[],
+    isSelected: boolean
+  ) => {
+    const isResizingThis =
+      dragState?.kind === 'resize' && dragState.targetKind === targetKind && dragState.id === item.id;
+    return (
+      <>
+        {dirs.map((dir) => (
+          <div
+            key={dir}
+            className={`obj-resize-handle dir-${dir}${isSelected ? ' visible' : ''}`}
+            onMouseDown={(e) => startResizeItem(e, targetKind, item, dir)}
+            title="드래그하여 크기 조절"
+          />
+        ))}
+        {isResizingThis && (
+          <div className="obj-resize-badge">
+            {'height' in item ? `${item.width} × ${item.height}` : `${item.width}px`}
+          </div>
+        )}
+      </>
+    );
+  };
+
   const tableMap = new Map(diagram.tables.map((t) => [t.id, t]));
 
   const renderCardinalityLabel = (rel: RelationDef) => {
@@ -341,6 +458,7 @@ export const Canvas: React.FC<CanvasProps> = ({
               onMouseDown={(e) => startDragItem(e, 'layer', layer)}
             >
               <div className="layer-title">{layer.title}</div>
+              {renderResizeHandles('layer', layer, ALL_RESIZE_DIRS, isSel)}
             </div>
           );
         })}
@@ -413,13 +531,14 @@ export const Canvas: React.FC<CanvasProps> = ({
                 left: note.x,
                 top: note.y,
                 width: note.width,
-                minHeight: note.height,
+                height: note.height,
                 backgroundColor: note.color,
               }}
               onMouseDown={(e) => startDragItem(e, 'note', note)}
             >
               <div className="note-title">{note.title}</div>
               <div className="note-body">{note.content}</div>
+              {renderResizeHandles('note', note, ALL_RESIZE_DIRS, isSel)}
             </div>
           );
         })}
@@ -440,6 +559,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                 <span className="view-pill">VIEW</span>
               </div>
               <pre className="view-sql-preview">{view.sql}</pre>
+              {renderResizeHandles('view', view, HORIZONTAL_RESIZE_DIRS, isSel)}
             </div>
           );
         })}
@@ -677,6 +797,7 @@ export const Canvas: React.FC<CanvasProps> = ({
                   })}
                 </div>
               )}
+              {renderResizeHandles('table', table, HORIZONTAL_RESIZE_DIRS, isSel)}
             </div>
           );
         })}
