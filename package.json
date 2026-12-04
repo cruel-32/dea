@@ -19,6 +19,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:e2e": "vitest run src/__tests__/e2e.cli-mcp.test.ts",
     "electron:start": "npm run build && electron .",
     "electron:build": "npm run build && electron-builder --win --x64",
     "electron:build:win": "npm run build && electron-builder --win --x64",

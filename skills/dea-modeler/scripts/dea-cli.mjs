@@ -5,6 +5,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const TABLE_COLORS = [
   '#2563eb', '#0891b2', '#059669', '#7c3aed',
@@ -603,7 +604,9 @@ export function runCommand(cmd, positional, flags) {
   throw new Error(`Unknown command: ${cmd}`);
 }
 
-const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const isMain =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
 if (isMain) {
   try {
     const [cmd, ...rest] = process.argv.slice(2);
