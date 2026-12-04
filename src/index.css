@@ -1326,7 +1326,7 @@ body,
   color: var(--text-main);
 }
 
-/* Native-style Desktop Menu Bar */
+/* Native-style Desktop Menu Bar (integrated frameless titlebar) */
 .menubar {
   height: 32px;
   background: var(--bg-panel);
@@ -1337,6 +1337,25 @@ body,
   gap: 8px;
   user-select: none;
   z-index: 60;
+  -webkit-app-region: drag;
+}
+
+.menubar.electron-win {
+  padding-right: 142px;
+}
+
+.menubar.electron-mac {
+  padding-left: 78px;
+}
+
+.menubar-brand,
+.menubar-items,
+.menubar-slot,
+.menubar-trigger,
+.menubar-dropdown,
+.menubar-right,
+.menubar button {
+  -webkit-app-region: no-drag;
 }
 
 .menubar-brand {
@@ -1447,6 +1466,9 @@ body,
 
 .menubar-right {
   margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .menubar-status-pill {

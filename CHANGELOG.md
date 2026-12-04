@@ -2,6 +2,16 @@
 
 All notable changes to **DEA (Data Engineer Anything)** will be documented in this file.
 
+## [0.1.2] - 2026-12-04
+
+### Added
+- **앱 내 GitHub 릴리스 업데이트 GUI**: 상단 메뉴바 및 `도움말 → 업데이트 확인...`에서 최신 릴리스를 확인하고, Windows 설치 버전(NSIS) / 포터블 버전 / macOS DMG를 자동 구분해 다운로드 및 업데이트 적용
+- **랜딩 페이지 주요 기능 쇼케이스**: 코드 기반 데스크톱 UI 미리보기, 핵심 기능 벤토 그리드, OS 연동 설치·업데이트 안내 및 실시간 릴리스 노트 카드 추가
+
+### Changed
+- **통합 커스텀 타이틀바**: 기본 OS 타이틀바를 숨기고 상단 메뉴바를 창 타이틀바로 통합 (`titleBarStyle: 'hidden'`, Windows `titleBarOverlay` 다크/라이트 테마 연동)
+- **기본 창 크기 최적화**: 기본 창 크기를 `1080×700` (최소 `840×540`)으로 조정
+
 ## [0.1.1] - 2026-12-04
 
 ### Added

@@ -103,6 +103,7 @@ export interface DeaDesktopAPI {
   watchModelFile: (filePath: string) => Promise<{ ok: boolean }>;
   onModelFileChanged: (cb: (payload: { filePath: string; content: string }) => void) => () => void;
   getAppInfo: () => Promise<AppRuntimeInfo>;
+  setTitleBarTheme: (theme: 'dark' | 'light') => Promise<{ ok: boolean }>;
   checkUpdate: () => Promise<UpdateCheckResult>;
   downloadAndApplyUpdate: (opts: {
     downloadUrl: string;

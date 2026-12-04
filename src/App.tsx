@@ -233,6 +233,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    void window.deaDesktop?.setTitleBarTheme?.(theme);
   }, [theme]);
 
   // Real-time Hot Reload when an external AI (Skill CLI / MCP) updates the active .ndm.json file

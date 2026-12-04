@@ -15,13 +15,29 @@ function createWindow() {
   const iconFile = process.platform === 'win32' ? 'icon.ico' : 'icon.png';
   const iconPath = path.join(__dirname, '..', 'build', iconFile);
   mainWindow = new BrowserWindow({
-    width: 1460,
-    height: 920,
-    minWidth: 1080,
-    minHeight: 680,
+    width: 1080,
+    height: 700,
+    minWidth: 840,
+    minHeight: 540,
     title: 'DEA — Data Engineer Anything',
     icon: fs.existsSync(iconPath) ? iconPath : undefined,
     backgroundColor: '#0b1120',
+    titleBarStyle: 'hidden',
+    ...(process.platform === 'win32'
+      ? {
+          titleBarOverlay: {
+            color: '#111827',
+            symbolColor: '#f1f5f9',
+            height: 32,
+          },
+        }
+      : {}),
+    ...(process.platform === 'darwin'
+      ? {
+          trafficLightPosition: { x: 10, y: 9 },
+        }
+      : {}),
+    autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -628,6 +644,18 @@ function sendUpdateProgress(payload) {
 }
 
 ipcMain.handle('dea:get-app-info', async () => getAppInfo());
+
+ipcMain.handle('dea:set-titlebar-theme', async (_event, theme) => {
+  if (mainWindow && !mainWindow.isDestroyed() && process.platform === 'win32' && typeof mainWindow.setTitleBarOverlay === 'function') {
+    const isLight = theme === 'light';
+    mainWindow.setTitleBarOverlay({
+      color: isLight ? '#ffffff' : '#111827',
+      symbolColor: isLight ? '#0f172a' : '#f1f5f9',
+      height: 32,
+    });
+  }
+  return { ok: true };
+});
 
 ipcMain.handle('dea:open-external', async (_event, url) => {
   if (typeof url === 'string' && /^https?:\/\//i.test(url)) {

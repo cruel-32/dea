@@ -349,8 +349,16 @@ export const MenuBar: React.FC<MenuBarProps> = (props) => {
     },
   ];
 
+  const desktopPlatform = window.deaDesktop?.isElectron ? window.deaDesktop.platform : null;
+  const menubarClass =
+    desktopPlatform === 'win32'
+      ? 'menubar electron-win'
+      : desktopPlatform === 'darwin'
+        ? 'menubar electron-mac'
+        : 'menubar';
+
   return (
-    <nav className="menubar" ref={barRef}>
+    <nav className={menubarClass} ref={barRef}>
       <div className="menubar-brand" onClick={props.onGoHome} title="DEA — Data Engineer Anything">
         <Database size={14} />
         <span>DEA</span>

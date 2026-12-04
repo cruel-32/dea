@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('deaDesktop', {
     return () => ipcRenderer.removeListener('dea:file-changed', handler);
   },
   getAppInfo: () => ipcRenderer.invoke('dea:get-app-info'),
+  setTitleBarTheme: (theme) => ipcRenderer.invoke('dea:set-titlebar-theme', theme),
   checkUpdate: () => ipcRenderer.invoke('dea:check-update'),
   downloadAndApplyUpdate: (opts) => ipcRenderer.invoke('dea:download-and-apply-update', opts),
   openExternal: (url) => ipcRenderer.invoke('dea:open-external', url),

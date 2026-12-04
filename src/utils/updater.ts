@@ -1,6 +1,6 @@
 import { InstallMode, ReleaseAssetInfo, ReleaseTargets, UpdateCheckResult } from '../types/electron';
 
-export const APP_VERSION = '0.1.1';
+export const APP_VERSION = '0.1.2';
 export const REPO_OWNER = 'cruel-32';
 export const REPO_NAME = 'dea';
 export const RELEASES_PAGE_URL = `https://github.com/${REPO_OWNER}/${REPO_NAME}/releases`;
